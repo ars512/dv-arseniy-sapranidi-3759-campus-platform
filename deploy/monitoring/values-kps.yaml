@@ -1,0 +1,93 @@
+# helm install dv-arseniy-sapranidi-3759-kps prometheus-community/kube-prometheus-stack \
+#   --version 94.6.0 -n dv-arseniy-sapranidi-3759-mon -f deploy/monitoring/values-kps.yaml
+fullnameOverride: dv-arseniy-sapranidi-3759-kps
+
+# k3s runs these inside one process; they have no separate metrics endpoints to scrape.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { memory: 128Mi }
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # pick up ServiceMonitors and rules from every namespace, whatever their labels
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 1Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+prometheus-node-exporter:
+  fullnameOverride: dv-arseniy-sapranidi-3759-node-exporter
+kube-state-metrics:
+  fullnameOverride: dv-arseniy-sapranidi-3759-kube-state-metrics
+
+grafana:
+  fullnameOverride: dv-arseniy-sapranidi-3759-grafana
+  admin:
+    existingSecret: dv-arseniy-sapranidi-3759-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  # passwords for the data sources come from the SSM-synced secret as environment variables
+  envFromSecret: dv-arseniy-sapranidi-3759-grafana-env
+  plugins:
+    - grafana-clickhouse-datasource
+  serviceMonitor:
+    path: /grafana/metrics # Grafana is served under /grafana
+  grafana.ini:
+    server:
+      root_url: "%(protocol)s://%(domain)s/grafana/"
+      serve_from_sub_path: true
+  resources:
+    requests: { cpu: 50m, memory: 200Mi }
+    limits: { memory: 512Mi }
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://dv-arseniy-sapranidi-3759-loki.dv-arseniy-sapranidi-3759-mon:3100
+    - name: ClickHouse
+      uid: clickhouse
+      type: grafana-clickhouse-datasource
+      jsonData:
+        host: dv-arseniy-sapranidi-3759-clickhouse.dv-arseniy-sapranidi-3759
+        port: 8123
+        protocol: http
+        username: analytics
+        defaultDatabase: campus
+      secureJsonData:
+        password: $CLICKHOUSE_PASSWORD
+    - name: MySQL (app_ro)
+      uid: mysql-ro
+      type: mysql
+      url: dv-arseniy-sapranidi-3759-mysql.dv-arseniy-sapranidi-3759:3306
+      user: app_ro # reporting uses the read-only role
+      jsonData:
+        database: campus
+      secureJsonData:
+        password: $MYSQL_RO_PASSWORD

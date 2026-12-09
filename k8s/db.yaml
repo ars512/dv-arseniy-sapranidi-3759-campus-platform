@@ -244,6 +244,9 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: mysql-exporter
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dv-arseniy-sapranidi-3759-mon # Grafana reports as app_ro
       ports:
         - port: 3306
 ---
@@ -264,6 +267,6 @@ spec:
               app.kubernetes.io/name: app
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: monitoring # Grafana reads the events
+              kubernetes.io/metadata.name: dv-arseniy-sapranidi-3759-mon # Grafana reads the events
       ports:
         - port: 8123
