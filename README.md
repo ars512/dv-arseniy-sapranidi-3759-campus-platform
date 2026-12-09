@@ -1,17 +1,84 @@
-# Alumni mentors — campus platform (CSS4003 final project)
+# Alumni mentors — campus platform in production
 
-> **CSS4003 DevOps 2 — Final Project template (Narxoz University).** Click **“Use this template”** to create your own public repo.
-> Assignment: [final-project.pdf](https://weeebdev-edu.github.io/css4003/pdfs/final-project.pdf) · Rubric: [final-project-rubric.pdf](https://weeebdev-edu.github.io/css4003/pdfs/final-project-rubric.pdf) · Report template: [final-project-report-template.pdf](https://weeebdev-edu.github.io/css4003/pdfs/final-project-report-template.pdf) · Free tier guide: [free-tier-guide.pdf](https://weeebdev-edu.github.io/css4003/pdfs/free-tier-guide.pdf)
+CSS4003 DevOps 2 final project, "My Service in Production". Owner: Arseniy Sapranidi (3759), prefix `dv-arseniy-sapranidi-3759`.
+Live demo (while the lab runs): http://98.90.22.149/ · health: `/readyz` · metrics: `/metrics`.
 
+The Alumni mentors service runs on AWS: a self-built k3s cluster (1 server + 2 agents) with MySQL, ClickHouse, S3 attachments,
+Prometheus/Grafana, Loki/Alloy and a GitHub Actions pipeline that deploys without any cloud keys stored in GitHub.
+Personal variant: [docs/variant.md](docs/variant.md).
 
-A small, production-shaped web service that you **deploy and operate** for your
-final project. The app is done for you, already observable and configurable.
-Your job is everything around it: infrastructure, containers, orchestration,
-CI/CD, secrets, monitoring, logging, security and the database.
+## Architecture
 
-Click **Use this template** to create your own repository (public, so it works
-as a portfolio). Read your course's final-project assignment for the exact
-requirements and your personal variant.
+```mermaid
+flowchart LR
+  U[User] -->|HTTP :80| T[Traefik ingress<br/>k3s server, public subnet]
+  subgraph VPC["VPC 10.13.0.0/16"]
+    subgraph pub["public subnet 10.13.1.0/24"]
+      T
+      S[k3s server]
+    end
+    subgraph priv["private subnets 10.13.11.0/24, 10.13.12.0/24"]
+      A1[k3s agent-0]
+      A2[k3s agent-1]
+    end
+    T --> APP[app Deployment<br/>2-6 pods, HPA 70%]
+    APP --> MY[(MySQL 8.4 StatefulSet)]
+    APP --> CH[(ClickHouse StatefulSet)]
+    ES[External Secrets Operator] -.->|instance role| SSM[(SSM Parameter Store)]
+    ES -.-> SEC[k8s Secrets] -.-> APP
+    PR[Prometheus + Alertmanager + Grafana] --> APP
+    AL[Alloy] --> LK[Loki]
+    BK[Backup CronJob 01:01 UTC] --> MY
+    BK --> CH
+  end
+  APP -->|instance role| S3[(S3 attachments)]
+  BK --> S3B[(S3 backups, 14 d lifecycle)]
+  GH[GitHub Actions CI] -->|push image| ECR[(ECR)]
+  RUN[Self-hosted runner on server] -->|kubectl, instance role| APP
+  GH --> RUN
+```
+
+Decisions are recorded in [docs/adr/](docs/adr/). Change history: [CHANGELOG.md](CHANGELOG.md). Evidence for every rubric area: [docs/evidence/](docs/evidence/).
+
+## Deploy from zero
+
+Prerequisites: AWS credentials (Learner Lab), Terraform >= 1.6, AWS CLI, kubectl, git.
+
+```bash
+cd terraform && terraform init && terraform apply     # VPC, 3 EC2, ECR, SSM, IAM (S3 buckets via AWS CLI, see ADR-006)
+cd .. && bash ops/set-secrets.sh                     # generate secrets into SSM (policy: 14 chars + symbol)
+bash ops/bootstrap-cluster.sh                        # k3s, ESO, monitoring, logging, app, kubeconfig
+bash ops/install-runner.sh                           # self-hosted GitHub runner (CD)
+curl http://<server_public_ip>/readyz                # {"ready":true,"checks":{"db":true,"storage":true}}
+```
+
+Teardown: `cd terraform && terraform destroy` (buckets are emptied by a destroy provisioner).
+
+## Operations
+
+| Task | Command |
+|---|---|
+| Release | merge PR to `main` (CI gates) -> CD deploys `dev`; push tag `vX.Y.Z` -> `prod` after manual approval |
+| Rollback | `kubectl -n dv-arseniy-sapranidi-3759 rollout undo deploy/dv-arseniy-sapranidi-3759-app` |
+| Manual backup | `kubectl -n dv-arseniy-sapranidi-3759 create job --from=cronjob/dv-arseniy-sapranidi-3759-backup backup-manual-$RANDOM` |
+| Restore | apply `k8s/restore-job.yaml` (proof: `docs/evidence/03-*`) |
+| Rotate DB password | `bash ops/rotate-app-password.sh` (zero downtime, `docs/evidence/09-*`) |
+| Logs | Grafana -> Explore -> Loki, filter by `request_id` |
+| Troubleshooting | `kubectl get pods -A`, `kubectl describe`, `kubectl logs`, `ops/healthcheck.sh` |
+
+## Rubric coverage
+
+| Area | Where |
+|---|---|
+| IaC, network, least-privilege | `terraform/`, [evidence 01](docs/evidence/) |
+| Containers, non-root, read-only FS | `Dockerfile`, `docs/evidence/10-runtime-inventory.txt` |
+| Orchestration, HPA, PDB, rolling update | `k8s/`, evidence 05, 06, 07 |
+| Database roles, password policy, backup/restore | `k8s/db.yaml`, `k8s/backup.yaml`, evidence 02, 03 |
+| Secrets | ESO + SSM, [ADR-003](docs/adr/003-secrets-eso-ssm.md), evidence 09 |
+| CI/CD and security gates | `.github/workflows/`, [ADR-005](docs/adr/005-selfhosted-runner-no-keys.md) |
+| Monitoring, alerts, logging | `deploy/monitoring`, `deploy/logging`, evidence 04, 08 |
+
+## Application
 
 ## What the app does
 
@@ -104,28 +171,3 @@ compose.yaml         LOCAL development only
 deploy/local/        Prometheus + Grafana config for the local monitoring profile
 .github/workflows/   ci.yml: lint + tests only
 ```
-
-## What is deliberately left for you
-
-The template stops at "runs on my laptop". Your project adds, depending on your
-course and variant:
-
-- **Infrastructure as code** (Terraform) for your cloud: AWS **or** GCP.
-- **Networking**: your own VPC, subnets and firewall rules; the database is
-  never reachable from the internet.
-- **Orchestration**: Kubernetes manifests or a Helm chart (Deployment,
-  Service, Ingress, probes using `/healthz` and `/readyz`, resource limits,
-  autoscaling), or the platform your variant requires.
-- **Database**: your own PostgreSQL / MySQL (and ClickHouse if your variant
-  has it) with separate roles (`admin`, `app_rw`, `app_ro`), a password policy
-  and backups. Start from `app/sql/`, then harden it.
-- **Secrets**: a cloud secret manager (AWS Secrets Manager / SSM Parameter
-  Store, or GCP Secret Manager), delivered to the app as env vars or files.
-- **CI/CD**: extend `ci.yml` with image build, security checks (secret scan,
-  image scan, dependency audit, password policy), push to a registry, deploy
-  and rollback.
-- **Monitoring and logging**: scrape `/metrics`, dashboards, alert rules,
-  central collection of the JSON logs.
-
-Keep the app code mostly as it is: you're graded on how you build, ship, secure
-and run it, not on new features.

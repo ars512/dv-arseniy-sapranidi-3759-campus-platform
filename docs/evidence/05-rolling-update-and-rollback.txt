@@ -1,0 +1,48 @@
+﻿# Rolling update and rollback under load, 2026-12-09 19:43
+
+## Before
+image: 718543903258.dkr.ecr.us-east-1.amazonaws.com/dv-arseniy-sapranidi-3759-campus-app:6490ab01d43eaf835ccdc4eb00c3b2035bfa5c85
+strategy: {"maxSurge":1,"maxUnavailable":0}
+deployment.apps/dv-arseniy-sapranidi-3759-app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+
+
+## Rolling update (kubectl rollout restart) while the load runs
+deployment.apps/dv-arseniy-sapranidi-3759-app restarted
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 old replicas are pending termination...
+deployment "dv-arseniy-sapranidi-3759-app" successfully rolled out
+
+## Rollback (kubectl rollout undo) while the load runs
+deployment.apps/dv-arseniy-sapranidi-3759-app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+5         <none>
+
+deployment.apps/dv-arseniy-sapranidi-3759-app rolled back
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "dv-arseniy-sapranidi-3759-app" rollout to finish: 1 old replicas are pending termination...
+deployment "dv-arseniy-sapranidi-3759-app" successfully rolled out
+
+## Load result (requests sent during the whole test, by HTTP status)
+total requests: 502
+  status 200: 502
+failed requests: 0
+
+## After
+NAME                                            READY   STATUS    RESTARTS   AGE
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-8x2fg   1/1     Running   0          117s
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-drcp8   1/1     Running   0          110s

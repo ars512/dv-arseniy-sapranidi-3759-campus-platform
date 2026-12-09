@@ -1,0 +1,63 @@
+﻿# Network evidence, taken 2026-12-09 19:30 from the admin laptop
+# (the laptop IP is the only address allowed on ports 22 and 6443)
+
+## Connection attempts to the public IP 98.90.22.149
+port 3306  closed/filtered (timeout)
+port 8123  closed/filtered (timeout)
+port 6443  OPEN
+port 22    OPEN
+port 80    OPEN
+port 443   OPEN
+
+## EC2 instances: the agents hold the databases and have no public IP
+--------------------------------------------------------------------------
+|                            DescribeInstances                           |
++----------------------------------------+--------------+----------------+
+|                  Name                  |   Private    |    Public      |
++----------------------------------------+--------------+----------------+
+|  dv-arseniy-sapranidi-3759-k3s-agent-1 |  10.13.12.67 |  None          |
+|  dv-arseniy-sapranidi-3759-k3s-agent-0 |  10.13.11.46 |  None          |
+|  dv-arseniy-sapranidi-3759-k3s-server  |  10.13.1.215 |  98.90.22.149  |
++----------------------------------------+--------------+----------------+
+
+## Where the MySQL pod runs
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE             NOMINATED NODE   READINESS GATES
+dv-arseniy-sapranidi-3759-mysql-0   1/1     Running   0          21m   10.42.2.10   ip-10-13-11-46   <none>           <none>
+
+## Terraform outputs
+agent_private_ips = [
+  "10.13.11.46",
+  "10.13.12.67",
+]
+app_url = "http://98.90.22.149/"
+backup_bucket = "dv-arseniy-sapranidi-3759-backups"
+ecr_repository_url = "718543903258.dkr.ecr.us-east-1.amazonaws.com/dv-arseniy-sapranidi-3759-campus-app"
+files_bucket = "dv-arseniy-sapranidi-3759-files"
+private_subnets = [
+  {
+    "cidr" = "10.13.11.0/24"
+    "id" = "subnet-0faade10a2a532948"
+  },
+  {
+    "cidr" = "10.13.12.0/24"
+    "id" = "subnet-0fc890e650f97caa0"
+  },
+]
+public_subnet = {
+  "cidr" = "10.13.1.0/24"
+  "id" = "subnet-00845b964cb290315"
+}
+secret_parameter_names = [
+  "/dv-arseniy-sapranidi-3759/admin_password",
+  "/dv-arseniy-sapranidi-3759/app_ro_password",
+  "/dv-arseniy-sapranidi-3759/app_rw_password",
+  "/dv-arseniy-sapranidi-3759/clickhouse_password",
+  "/dv-arseniy-sapranidi-3759/exporter_password",
+  "/dv-arseniy-sapranidi-3759/grafana_admin_password",
+  "/dv-arseniy-sapranidi-3759/mysql_root_password",
+  "/dv-arseniy-sapranidi-3759/secret_key",
+]
+server_public_ip = "98.90.22.149"
+ssh_command = "ssh -i dv-arseniy-sapranidi-3759-key.pem ubuntu@98.90.22.149"
+vpc_cidr = "10.13.0.0/16"
+vpc_id = "vpc-0e2e65e2e99c7e4d8"

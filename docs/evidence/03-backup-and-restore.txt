@@ -1,0 +1,45 @@
+﻿# Backup and restore test (live cluster), 2026-12-09 19:38
+
+## 0. Publish the current ops scripts as the ConfigMap the jobs mount
+configmap/dv-arseniy-sapranidi-3759-ops-scripts configured
+
+## 1. Create 5 mentor records through the public API
+POST /api/items -> id=2 title=Mentor 1
+POST /api/items -> id=3 title=Mentor 2
+POST /api/items -> id=4 title=Mentor 3
+POST /api/items -> id=5 title=Mentor 4
+POST /api/items -> id=6 title=Mentor 5
+rows in MySQL (read as app_ro): 5
+
+## 2. Run the backup CronJob now (same job template as the 01:01 UTC schedule)
+job.batch/backup-manual-193844 created
+job.batch/backup-manual-193844 condition met
+--- dump container log:
+mysqldump: Error: 'Access denied; you need (at least one of) the PROCESS privilege(s) for this operation' when trying to dump tablespaces
+dump ok: /backup/campus-20261209T143845Z.sql.gz
+--- upload container log:
+Completed 902 Bytes/902 Bytes (8.4 KiB/s) with 1 file(s) remaining
+upload: ../backup/campus-20261209T143845Z.sql.gz to s3://dv-arseniy-sapranidi-3759-backups/mysql/campus-20261209T143845Z.sql.gz
+upload ok: s3://dv-arseniy-sapranidi-3759-backups/mysql/campus-20261209T143845Z.sql.gz
+--- bucket listing:
+2026-12-09 19:37:42        803 campus-20261209T143728Z.sql.gz
+2026-12-09 19:38:49        902 campus-20261209T143845Z.sql.gz
+
+## 3. Destroy the data (DROP TABLE as admin)
+0
+API while the table is gone: GET /api/items -> HTTP 500
+
+## 4. Restore from the latest backup with the restore Job
+job.batch/dv-arseniy-sapranidi-3759-restore created
+job.batch/dv-arseniy-sapranidi-3759-restore condition met
+--- fetch container log:
+fetching s3://dv-arseniy-sapranidi-3759-backups/mysql/campus-20261209T143845Z.sql.gz
+Completed 902 Bytes/902 Bytes (13.6 KiB/s) with 1 file(s) remaining
+download: s3://dv-arseniy-sapranidi-3759-backups/mysql/campus-20261209T143845Z.sql.gz to ../backup/restore.sql.gz
+--- load container log:
+loading /backup/restore.sql.gz into campus@dv-arseniy-sapranidi-3759-mysql
+restore ok
+
+## 5. Data is back
+rows in MySQL (read as app_ro): 5
+GET /api/items -> 2:Mentor 1, 3:Mentor 2, 4:Mentor 3, 5:Mentor 4, 6:Mentor 5

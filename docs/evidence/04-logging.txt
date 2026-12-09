@@ -1,0 +1,23 @@
+﻿# Central logging evidence (Loki + Alloy), 2026-12-09 19:40
+
+## 1. Send three requests with a known request id
+request id: demo-trace-194027
+GET /api/items -> HTTP 200
+GET /info -> HTTP 200
+GET /api/items/999999 -> HTTP 404
+
+## 2. Which streams does Loki hold? (labels added by Alloy)
+labels: app, container, instance, job, namespace, pod, service_name
+values of label app: alertmanager, alloy, app, backup, clickhouse, external-secrets, external-secrets-cert-controller, external-secrets-webhook, grafana, kube-prometheus-stack-prometheus-operator, kube-state-metrics, loki, mysql, mysql-exporter, prometheus, prometheus-node-exporter, traefik
+
+## 3. Follow ONE request through the logs
+LogQL: {namespace="dv-arseniy-sapranidi-3759", app="app"} |= "demo-trace-194027" | json
+2026-12-09T14:40:27.553+00:00  pod=bbc67-gmhpr  GET /api/items -> 200 (5,3 ms)  request_id=demo-trace-194027
+2026-12-09T14:40:27.988+00:00  pod=bbc67-74pth  GET /info -> 200 (0,9 ms)  request_id=demo-trace-194027
+2026-12-09T14:40:28.400+00:00  pod=bbc67-gmhpr  GET /api/items/999999 -> 404 (6,6 ms)  request_id=demo-trace-194027
+log lines found for demo-trace-194027 : 3
+
+## 4. Retention is configured
+delete_request_store: filesystem
+retention_enabled: true
+retention_period: 168h

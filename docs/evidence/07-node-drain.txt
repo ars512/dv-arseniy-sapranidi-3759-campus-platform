@@ -1,0 +1,44 @@
+﻿# Node failure drill: cordon+drain ip-10-13-12-67 (app node) under continuous traffic
+## Before
+NAME             STATUS   ROLES           AGE    VERSION
+ip-10-13-1-215   Ready    control-plane   140m   v1.37.3+k3s1
+ip-10-13-11-46   Ready    <none>          135m   v1.37.3+k3s1
+ip-10-13-12-67   Ready    <none>          135m   v1.37.3+k3s1
+NAME                                                        READY   STATUS      RESTARTS   AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+backup-manual-193844-s47jw                                  0/1     Completed   0          17m     10.42.2.14   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-5r8wf               1/1     Running     0          8m59s   10.42.0.17   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-8x2fg               1/1     Running     0          11m     10.42.2.17   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-drcp8               1/1     Running     0          11m     10.42.0.16   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-clickhouse-0                      1/1     Running     0          46m     10.42.2.9    ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-mysql-0                           1/1     Running     0          46m     10.42.2.10   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-mysql-exporter-68798db566-56t6z   1/1     Running     0          102s    10.42.0.18   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-restore-4whgm                     0/1     Completed   0          17m     10.42.2.15   ip-10-13-11-46   <none>           <none>
+## kubectl drain
+node/ip-10-13-12-67 cordoned
+Warning: ignoring DaemonSet-managed Pods: dv-arseniy-sapranidi-3759-mon/dv-arseniy-sapranidi-3759-node-exporter-kb5qt, kube-system/svclb-traefik-93806b53-nvwll
+evicting pod dv-arseniy-sapranidi-3759-mon/dv-arseniy-sapranidi-3759-loki-0
+pod/dv-arseniy-sapranidi-3759-loki-0 evicted
+node/ip-10-13-12-67 drained
+## After drain
+NAME             STATUS                     ROLES           AGE    VERSION
+ip-10-13-1-215   Ready                      control-plane   140m   v1.37.3+k3s1
+ip-10-13-11-46   Ready                      <none>          135m   v1.37.3+k3s1
+ip-10-13-12-67   Ready,SchedulingDisabled   <none>          136m   v1.37.3+k3s1
+NAME                                                        READY   STATUS      RESTARTS   AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+backup-manual-193844-s47jw                                  0/1     Completed   0          18m     10.42.2.14   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-5r8wf               1/1     Running     0          9m50s   10.42.0.17   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-8x2fg               1/1     Running     0          12m     10.42.2.17   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-app-cc8cfc9b7-drcp8               1/1     Running     0          12m     10.42.0.16   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-clickhouse-0                      1/1     Running     0          47m     10.42.2.9    ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-mysql-0                           1/1     Running     0          47m     10.42.2.10   ip-10-13-11-46   <none>           <none>
+dv-arseniy-sapranidi-3759-mysql-exporter-68798db566-56t6z   1/1     Running     0          2m33s   10.42.0.18   ip-10-13-1-215   <none>           <none>
+dv-arseniy-sapranidi-3759-restore-4whgm                     0/1     Completed   0          18m     10.42.2.15   ip-10-13-11-46   <none>           <none>
+NAME                            MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+dv-arseniy-sapranidi-3759-app   1               N/A               2                     47m
+## Traffic during drill (HTTP codes of /readyz every 0.5s)
+200: 120
+## After uncordon
+NAME             STATUS   ROLES           AGE    VERSION
+ip-10-13-1-215   Ready    control-plane   141m   v1.37.3+k3s1
+ip-10-13-11-46   Ready    <none>          136m   v1.37.3+k3s1
+ip-10-13-12-67   Ready    <none>          137m   v1.37.3+k3s1

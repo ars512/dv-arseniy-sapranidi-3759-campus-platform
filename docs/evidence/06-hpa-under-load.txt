@@ -1,0 +1,41 @@
+﻿# HorizontalPodAutoscaler under load, 2026-12-09 19:46
+
+## HPA definition
+target: 70 % CPU of the request, min 2, max 6
+
+## Before the load
+NAME                            REFERENCE                                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+dv-arseniy-sapranidi-3759-app   Deployment/dv-arseniy-sapranidi-3759-app   cpu: 9%/70%   2         6         2          37m
+
+## Start the load: hey, 60 parallel connections for 240 s against the Service
+pod/hey created
+t+ 15s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 3%/70%  2  6  2  37m   (app pods: 2)
+t+ 30s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 312%/70%  2  6  2  37m   (app pods: 4)
+t+ 45s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 463%/70%  2  6  4  38m   (app pods: 6)
+t+ 60s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 498%/70%  2  6  6  38m   (app pods: 6)
+t+ 75s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 250%/70%  2  6  6  38m   (app pods: 6)
+t+ 90s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 249%/70%  2  6  6  38m   (app pods: 6)
+t+105s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  39m   (app pods: 6)
+t+120s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  39m   (app pods: 6)
+t+135s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  39m   (app pods: 6)
+t+150s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  40m   (app pods: 6)
+t+165s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  40m   (app pods: 6)
+t+180s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  40m   (app pods: 6)
+t+195s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 167%/70%  2  6  6  40m   (app pods: 6)
+t+210s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  41m   (app pods: 6)
+t+225s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 168%/70%  2  6  6  41m   (app pods: 6)
+t+240s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 34%/70%  2  6  6  41m   (app pods: 6)
+t+255s  dv-arseniy-sapranidi-3759-app  Deployment/dv-arseniy-sapranidi-3759-app  cpu: 3%/70%  2  6  6  42m   (app pods: 6)
+
+## Load generator summary (hey)
+Total:	240.1548 secs
+Requests/sec:	190.5938
+1.300 [55]	|
+Status code distribution:
+[200]	45772 responses
+
+## After the load stops (scale-down is delayed by the 5 minute stabilisation window)
+NAME                            REFERENCE                                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+dv-arseniy-sapranidi-3759-app   Deployment/dv-arseniy-sapranidi-3759-app   cpu: 3%/70%   2         6         6          43m
+Normal   SuccessfulRescale             5m15s                horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+Normal   SuccessfulRescale             5m                   horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
