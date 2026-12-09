@@ -25,7 +25,8 @@ esac
 PREFIX="${PREFIX:-dv-arseniy-sapranidi-3759}"
 export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}"
 
-rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1"; }
+# head closes the pipe early, tr then dies with SIGPIPE (141): that is expected, so ignore it under pipefail
+rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1" || true; }
 password() { echo "$(rand 8)-Aa1#$(rand 16)"; } # 29 chars, all classes, symbol included
 
 for name in secret_key mysql_root_password admin_password app_rw_password app_ro_password \
