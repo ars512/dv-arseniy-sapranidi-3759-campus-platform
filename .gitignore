@@ -18,3 +18,7 @@ data/
 # keys
 *.pem
 *.key
+
+# Terraform plan files contain secret values in clear text
+*.tfplan
+tfplan

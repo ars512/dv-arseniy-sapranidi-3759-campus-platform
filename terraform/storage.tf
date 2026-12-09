@@ -34,37 +34,48 @@ locals {
   }
 }
 
-#trivy:ignore:AVD-AWS-0089 reason: access logging adds a second bucket and cost; not needed for this project
-#trivy:ignore:AVD-AWS-0090 reason: backups are timestamped objects; versioning would only duplicate them
-resource "aws_s3_bucket" "this" {
-  for_each      = local.buckets
-  bucket        = each.value
-  force_destroy = true # so that terraform destroy works with objects inside
+# The Learner Lab has an explicit service-control-policy deny on s3:GetBucketObjectLockConfiguration,
+# which the aws_s3_bucket resource calls after creation. So the buckets themselves are created
+# (and deleted on destroy) through the AWS CLI; everything else about them stays in Terraform.
+resource "terraform_data" "bucket" {
+  for_each = local.buckets
+  input    = each.value
+
+  provisioner "local-exec" {
+    command = "aws s3api create-bucket --bucket ${each.value} --region ${var.region}"
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = "aws s3 rb s3://${self.input} --force"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "this" {
-  for_each                = aws_s3_bucket.this
-  bucket                  = each.value.id
+  for_each                = local.buckets
+  bucket                  = each.value
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+  depends_on              = [terraform_data.bucket]
 }
 
 #trivy:ignore:AVD-AWS-0132 reason: SSE-S3 (AES256) is used; a customer-managed KMS key adds cost and is not needed here
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
-  for_each = aws_s3_bucket.this
-  bucket   = each.value.id
+  for_each = local.buckets
+  bucket   = each.value
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256"
     }
   }
+  depends_on = [terraform_data.bucket]
 }
 
 # Variant backup_retention_days: old backups expire by themselves.
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
-  bucket = aws_s3_bucket.this["backups"].id
+  bucket = local.buckets["backups"]
   rule {
     id     = "expire-old-backups"
     status = "Enabled"
@@ -76,6 +87,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
       days_after_initiation = 1
     }
   }
+  depends_on = [terraform_data.bucket]
 }
 
 # ---------- Secrets: placeholders only; real values are set outside Terraform ----------
