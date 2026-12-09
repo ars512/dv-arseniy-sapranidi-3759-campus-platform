@@ -4,8 +4,9 @@
 
 -- Server-side password policy (component shipped with MySQL 8.x):
 INSTALL COMPONENT 'file://component_validate_password';
-SET GLOBAL validate_password.length = 12;
+SET GLOBAL validate_password.length = 14;         -- variant: password_min_length = 14
 SET GLOBAL validate_password.policy = 'MEDIUM';   -- upper/lower/digit/special
+SET GLOBAL validate_password.special_char_count = 1;  -- variant: symbol required
 
 CREATE DATABASE IF NOT EXISTS campus;
 

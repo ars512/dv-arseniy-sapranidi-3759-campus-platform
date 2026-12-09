@@ -65,7 +65,11 @@ def test_password_checker(client):
     assert weak["ok"] is False
     assert weak["rules"]["not_common"] is False
     assert check_password("Str0ng!Passw0rd#2026")["ok"] is True
-    assert check_password("Short1!", min_length=12)["rules"]["min_length"] is False
+    assert check_password("Short1!", min_length=14)["rules"]["min_length"] is False
+    # variant policy: min length 14 and a symbol are required
+    assert check_password("Abcdefghij12345")["ok"] is False  # long enough, no symbol
+    assert check_password("Abcdefghij1234!")["ok"] is True
+    assert check_password("Abcdefghij12345", require_symbol=False)["ok"] is True
 
 
 def test_secret_key_required(monkeypatch):
