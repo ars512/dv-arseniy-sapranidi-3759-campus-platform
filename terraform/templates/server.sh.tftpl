@@ -1,0 +1,54 @@
+#!/bin/bash
+# VM bootstrap (EC2 user data): k3s server + tools. Fully automated, nothing typed by hand.
+# Log: /var/log/bootstrap.log
+set -euxo pipefail
+exec > >(tee -a /var/log/bootstrap.log) 2>&1
+export DEBIAN_FRONTEND=noninteractive
+export PATH="$PATH:/snap/bin:/usr/local/bin"
+export AWS_DEFAULT_REGION=${region}
+
+apt-get update -y
+apt-get install -y curl jq unzip mysql-client
+snap install aws-cli --classic
+
+# Join token comes from SSM (instance role), not from this script.
+TOKEN="$(aws ssm get-parameter --name /${prefix}/k3s_token --with-decryption \
+  --query Parameter.Value --output text)"
+
+curl -sfL https://get.k3s.io | K3S_TOKEN="$TOKEN" INSTALL_K3S_CHANNEL=stable sh -s - server \
+  --tls-san ${public_ip} --node-label role=ingress --write-kubeconfig-mode 644
+
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# ECR pull secret: refreshed every 6 hours (ECR tokens last 12 hours).
+echo '${refresh_script}' | base64 -d >/usr/local/bin/refresh-ecr-secret.sh
+chmod 755 /usr/local/bin/refresh-ecr-secret.sh
+
+cat >/etc/systemd/system/refresh-ecr-secret.service <<'UNIT'
+[Unit]
+Description=Refresh the ECR image pull secret
+After=k3s.service
+[Service]
+Type=oneshot
+Environment=KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+Environment=AWS_DEFAULT_REGION=${region}
+Environment=NAMESPACE=${prefix}
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/snap/bin
+ExecStart=/usr/local/bin/refresh-ecr-secret.sh
+Restart=on-failure
+RestartSec=30
+UNIT
+
+cat >/etc/systemd/system/refresh-ecr-secret.timer <<'UNIT'
+[Unit]
+Description=Refresh the ECR image pull secret every 6 hours
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=6h
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now refresh-ecr-secret.timer
+echo "bootstrap done"
