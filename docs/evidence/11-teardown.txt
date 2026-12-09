@@ -1,0 +1,8 @@
+# Teardown proof after terraform destroy (2026-12-09T17:00:55Z) - 51 resources destroyed
+## EC2 instances (non-terminated)
+## NAT gateways (not deleted)
+## Elastic IPs
+## VPCs with prefix
+## S3 buckets with prefix
+none
+## SSM parameters
