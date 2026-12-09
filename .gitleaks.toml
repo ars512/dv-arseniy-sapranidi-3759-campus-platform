@@ -1,0 +1,12 @@
+# Keep every default gitleaks rule; add only the documented exception below.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Accepted false positives (reasons documented)"
+regexTarget = "line"
+regexes = [
+  # Helm value that names a Kubernetes Secret (a reference, not a credential). The long,
+  # random-looking resource name trips the generic-api-key rule.
+  '''envFromSecret: dv-arseniy-sapranidi-3759-grafana-env''',
+]

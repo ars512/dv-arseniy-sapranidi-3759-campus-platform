@@ -1,0 +1,47 @@
+# helm install dv-arseniy-sapranidi-3759-alloy grafana/alloy --version 1.16.0 \
+#   -n dv-arseniy-sapranidi-3759-mon -f deploy/logging/values-alloy.yaml
+# Alloy reads the logs of every pod through the Kubernetes API and pushes them to Loki.
+fullnameOverride: dv-arseniy-sapranidi-3759-alloy
+controller:
+  type: deployment
+  replicas: 1
+alloy:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  configMap:
+    content: |
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+          target_label  = "app"
+        }
+      }
+
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pods.output
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://dv-arseniy-sapranidi-3759-loki.dv-arseniy-sapranidi-3759-mon:3100/loki/api/v1/push"
+        }
+      }

@@ -22,7 +22,7 @@ kc=(kubectl -n "$P")
 
 # head closes the pipe early, tr then dies with SIGPIPE (141): that is expected, so ignore it under pipefail
 rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1" || true; }
-new="$(rand 8)-Rot9#$(rand 16)"
+new="$(rand 8)-Rot9_$(rand 16)"
 
 root_pw="$("${kc[@]}" get secret "${P}-db-secrets" -o jsonpath='{.data.mysql_root_password}' | base64 -d)"
 mysql_root() { "${kc[@]}" exec -i "sts/${P}-mysql" -- env MYSQL_PWD="$root_pw" mysql -uroot "$@"; }

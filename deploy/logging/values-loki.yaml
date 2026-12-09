@@ -1,0 +1,50 @@
+# helm install dv-arseniy-sapranidi-3759-loki grafana/loki --version 7.7.0 \
+#   -n dv-arseniy-sapranidi-3759-mon -f deploy/logging/values-loki.yaml
+# Single-binary Loki on a local volume: enough for one small cluster.
+fullnameOverride: dv-arseniy-sapranidi-3759-loki
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  limits_config:
+    # Retention: 7 days. Enough to debug a bad deploy or investigate an incident from
+    # last week, small enough to fit the 5 Gi volume; older logs are deleted by the compactor.
+    retention_period: 168h
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+
+singleBinary:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 768Mi }
+  persistence:
+    enabled: true
+    size: 5Gi
+
+# not needed for a single node deployment
+read: { replicas: 0 }
+write: { replicas: 0 }
+backend: { replicas: 0 }
+gateway: { enabled: false }
+chunksCache: { enabled: false }
+resultsCache: { enabled: false }
+lokiCanary: { enabled: false }
+test: { enabled: false }
+monitoring:
+  selfMonitoring: { enabled: false }
+  serviceMonitor: { enabled: false }

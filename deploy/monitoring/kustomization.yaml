@@ -1,0 +1,17 @@
+# Apply after the kube-prometheus-stack chart:  kubectl apply -k deploy/monitoring
+# The dashboard JSON lives in git; Grafana's sidecar loads every ConfigMap labelled grafana_dashboard.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - extra.yaml
+
+configMapGenerator:
+  - name: dv-arseniy-sapranidi-3759-dashboard
+    namespace: dv-arseniy-sapranidi-3759-mon
+    files:
+      - dashboards/campus-platform.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"

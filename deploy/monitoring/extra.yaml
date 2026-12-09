@@ -1,0 +1,225 @@
+# Everything around the kube-prometheus-stack chart: scrape targets, alert rules,
+# the MySQL exporter, secrets from SSM and the Grafana ingress.
+# Apply after the chart:  kubectl apply -f deploy/monitoring/extra.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dv-arseniy-sapranidi-3759-mon
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: dv-arseniy-sapranidi-3759-ssm
+  namespace: dv-arseniy-sapranidi-3759-mon
+spec:
+  provider:
+    aws:
+      service: ParameterStore
+      region: us-east-1 # instance role, no keys
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dv-arseniy-sapranidi-3759-grafana-admin
+  namespace: dv-arseniy-sapranidi-3759-mon
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: dv-arseniy-sapranidi-3759-ssm, kind: SecretStore }
+  target:
+    name: dv-arseniy-sapranidi-3759-grafana-admin
+    template:
+      data:
+        admin-user: admin
+        admin-password: "{{ .password }}"
+  data:
+    - secretKey: password
+      remoteRef: { key: /dv-arseniy-sapranidi-3759/grafana_admin_password }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dv-arseniy-sapranidi-3759-grafana-env
+  namespace: dv-arseniy-sapranidi-3759-mon
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: dv-arseniy-sapranidi-3759-ssm, kind: SecretStore }
+  target:
+    name: dv-arseniy-sapranidi-3759-grafana-env
+  data:
+    - secretKey: CLICKHOUSE_PASSWORD
+      remoteRef: { key: /dv-arseniy-sapranidi-3759/clickhouse_password }
+    - secretKey: MYSQL_RO_PASSWORD
+      remoteRef: { key: /dv-arseniy-sapranidi-3759/app_ro_password }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dv-arseniy-sapranidi-3759-grafana
+  namespace: dv-arseniy-sapranidi-3759-mon
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /grafana
+            pathType: Prefix
+            backend:
+              service:
+                name: dv-arseniy-sapranidi-3759-grafana
+                port: { number: 80 }
+---
+# ---- MySQL exporter (database health) ----
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dv-arseniy-sapranidi-3759-exporter-cnf
+  namespace: dv-arseniy-sapranidi-3759
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: dv-arseniy-sapranidi-3759-ssm, kind: SecretStore }
+  target:
+    name: dv-arseniy-sapranidi-3759-exporter-cnf
+    template:
+      data:
+        .my.cnf: |
+          [client]
+          user=exporter
+          password="{{ .password }}"
+  data:
+    - secretKey: password
+      remoteRef: { key: /dv-arseniy-sapranidi-3759/exporter_password }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dv-arseniy-sapranidi-3759-mysql-exporter
+  namespace: dv-arseniy-sapranidi-3759
+  labels:
+    app.kubernetes.io/name: mysql-exporter
+    app.kubernetes.io/part-of: campus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mysql-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mysql-exporter
+        app.kubernetes.io/part-of: campus
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: exporter
+          image: prom/mysqld-exporter:v0.17.2
+          args:
+            - --config.my-cnf=/etc/mysql-exporter/.my.cnf
+            - --mysqld.address=dv-arseniy-sapranidi-3759-mysql:3306
+          ports:
+            - { name: metrics, containerPort: 9104 }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: cnf, mountPath: /etc/mysql-exporter, readOnly: true }
+      volumes:
+        - name: cnf
+          secret:
+            secretName: dv-arseniy-sapranidi-3759-exporter-cnf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dv-arseniy-sapranidi-3759-mysql-exporter
+  namespace: dv-arseniy-sapranidi-3759
+  labels:
+    app.kubernetes.io/name: mysql-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: mysql-exporter
+  ports:
+    - { name: metrics, port: 9104, targetPort: metrics }
+---
+# ---- Prometheus scrape targets ----
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: dv-arseniy-sapranidi-3759-app
+  namespace: dv-arseniy-sapranidi-3759
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: app
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: dv-arseniy-sapranidi-3759-mysql-exporter
+  namespace: dv-arseniy-sapranidi-3759
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mysql-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+---
+# ---- Alert rules (variant thresholds: 5xx > 5 %, p95 > 300 ms) ----
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dv-arseniy-sapranidi-3759-alerts
+  namespace: dv-arseniy-sapranidi-3759-mon
+spec:
+  groups:
+    - name: campus
+      rules:
+        - alert: CampusHighErrorRate
+          expr: |
+            100 * sum(rate(http_requests_total{status=~"5.."}[2m]))
+              / sum(rate(http_requests_total[2m])) > 5
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "5xx error rate is above 5 % (variant alert_error_rate_pct)"
+            description: "{{ $value | printf \"%.1f\" }} % of requests failed in the last 2 minutes."
+        - alert: CampusHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[2m]))) > 0.3
+          for: 1m
+          labels: { severity: warning }
+          annotations:
+            summary: "p95 latency is above 300 ms (variant alert_p95_ms)"
+            description: "p95 latency is {{ $value | printf \"%.3f\" }} s."
+        - alert: CampusPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="dv-arseniy-sapranidi-3759"}[15m]) > 3
+          for: 1m
+          labels: { severity: warning }
+          annotations:
+            summary: "Container {{ $labels.pod }}/{{ $labels.container }} restarted more than 3 times in 15 minutes"
+        - alert: CampusDatabaseDown
+          expr: mysql_up == 0 or min(db_up) == 0
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "MySQL is down or the app cannot reach it"
+        - alert: CampusNodeDiskUsage
+          expr: |
+            100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"}
+              / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"}) > 85
+          for: 5m
+          labels: { severity: warning }
+          annotations:
+            summary: "Disk usage on {{ $labels.instance }} is above 85 %"
