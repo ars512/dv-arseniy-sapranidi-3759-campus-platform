@@ -37,11 +37,11 @@ output "ecr_repository_url" {
 }
 
 output "backup_bucket" {
-  value = aws_s3_bucket.this["backups"].bucket
+  value = local.buckets["backups"]
 }
 
 output "files_bucket" {
-  value = aws_s3_bucket.this["files"].bucket
+  value = local.buckets["files"]
 }
 
 output "secret_parameter_names" {
