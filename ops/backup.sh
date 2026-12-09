@@ -36,7 +36,7 @@ do_dump() {
   file="$BACKUP_DIR/${DB_NAME}-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
   # MYSQL_PWD keeps the password out of the process list.
   MYSQL_PWD="$(cat "$DB_PASSWORD_FILE")" mysqldump -h "$DB_HOST" -u "$DB_USER" \
-    --single-transaction --routines --triggers "$DB_NAME" | gzip -9 >"$file"
+    --single-transaction --no-tablespaces --routines --triggers "$DB_NAME" | gzip -9 >"$file"
   # An empty gzip is ~20 bytes: treat anything tiny as a failed dump.
   [ "$(stat -c %s "$file")" -gt 200 ] || { echo "dump looks empty: $file" >&2; rm -f "$file"; exit 1; }
   echo "dump ok: $file"
