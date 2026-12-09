@@ -1,0 +1,94 @@
+# Nightly MySQL backup to S3. Schedule = variant backup_cron_utc (01:01 UTC).
+# Retention (14 days) is a lifecycle rule on the bucket, created by Terraform.
+# Two containers, no custom image: the mysql image dumps, the aws-cli image uploads
+# with the node's instance role. Both run the same ops/backup.sh, one stage each.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dv-arseniy-sapranidi-3759-backup
+  namespace: dv-arseniy-sapranidi-3759
+spec:
+  schedule: "1 1 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: backup
+            app.kubernetes.io/part-of: campus
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: mysql:8.4.6
+              command: ["/bin/bash", "/ops/backup.sh", "dump"]
+              env:
+                - name: DB_HOST
+                  value: dv-arseniy-sapranidi-3759-mysql
+                - name: DB_USER
+                  value: admin
+                - name: DB_PASSWORD_FILE
+                  value: /secrets/admin_password
+                - name: BACKUP_DIR
+                  value: /backup
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - { name: ops, mountPath: /ops, readOnly: true }
+                - { name: secrets, mountPath: /secrets, readOnly: true }
+                - { name: backup, mountPath: /backup }
+          containers:
+            - name: upload
+              image: amazon/aws-cli:2.27.50
+              command: ["/bin/bash", "/ops/backup.sh", "upload"]
+              env:
+                - name: BACKUP_BUCKET
+                  value: dv-arseniy-sapranidi-3759-backups
+                - name: BACKUP_DIR
+                  value: /backup
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+                - name: HOME
+                  value: /tmp
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - { name: ops, mountPath: /ops, readOnly: true }
+                - { name: backup, mountPath: /backup }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: ops
+              configMap:
+                name: dv-arseniy-sapranidi-3759-ops-scripts
+            - name: secrets
+              secret:
+                secretName: dv-arseniy-sapranidi-3759-db-secrets
+            - name: backup
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
