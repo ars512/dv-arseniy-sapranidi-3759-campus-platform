@@ -11,8 +11,6 @@ data:
   AWS_DEFAULT_REGION: us-east-1
   LOG_FORMAT: json
   LOG_LEVEL: INFO
-  PASSWORD_MIN_LENGTH: "14"
-  PASSWORD_REQUIRE_SYMBOL: "true"
   # The password itself is injected by the app from DB_PASSWORD_FILE.
   DB_URL: "mysql+pymysql://app_rw:${DB_PASSWORD}@dv-arseniy-sapranidi-3759-mysql:3306/campus"
 ---
@@ -67,6 +65,10 @@ spec:
             - configMapRef:
                 name: dv-arseniy-sapranidi-3759-release
           env:
+            - name: PASSWORD_MIN_LENGTH # variant: password_min_length
+              value: "14"
+            - name: PASSWORD_REQUIRE_SYMBOL # variant: password_require_symbol
+              value: "true"
             - name: SECRET_KEY_FILE
               value: /secrets/secret_key
             - name: DB_PASSWORD_FILE
