@@ -7,6 +7,7 @@ Failures are logged and never break the main request.
 
 import logging
 from datetime import UTC, datetime
+from urllib.parse import unquote, urlparse
 
 log = logging.getLogger("campus.analytics")
 
@@ -29,7 +30,16 @@ class Analytics:
         try:
             import clickhouse_connect
 
-            self.client = clickhouse_connect.get_client(dsn=url)
+            # Parse the URL ourselves: the client does not percent-decode the password,
+            # and generated passwords contain symbols (#, %, ...) that must be URL-encoded.
+            u = urlparse(url)
+            self.client = clickhouse_connect.get_client(
+                host=u.hostname,
+                port=u.port or 8123,
+                username=unquote(u.username or "default"),
+                password=unquote(u.password or ""),
+                database=u.path.lstrip("/") or "default",
+            )
             self.client.command(DDL)
             log.info("clickhouse analytics enabled")
         except Exception as exc:  # analytics must never take the app down
