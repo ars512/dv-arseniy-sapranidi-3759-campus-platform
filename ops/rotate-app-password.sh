@@ -20,7 +20,8 @@ P="${PREFIX:-dv-arseniy-sapranidi-3759}"
 export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}"
 kc=(kubectl -n "$P")
 
-rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1"; }
+# head closes the pipe early, tr then dies with SIGPIPE (141): that is expected, so ignore it under pipefail
+rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1" || true; }
 new="$(rand 8)-Rot9#$(rand 16)"
 
 root_pw="$("${kc[@]}" get secret "${P}-db-secrets" -o jsonpath='{.data.mysql_root_password}' | base64 -d)"
