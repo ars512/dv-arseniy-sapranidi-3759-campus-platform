@@ -1,0 +1,18 @@
+#!/bin/bash
+# VM bootstrap (EC2 user data): k3s agent in a private subnet. Log: /var/log/bootstrap.log
+set -euxo pipefail
+exec > >(tee -a /var/log/bootstrap.log) 2>&1
+export DEBIAN_FRONTEND=noninteractive
+export PATH="$PATH:/snap/bin:/usr/local/bin"
+export AWS_DEFAULT_REGION=${region}
+
+apt-get update -y
+apt-get install -y curl jq unzip
+snap install aws-cli --classic
+
+TOKEN="$(aws ssm get-parameter --name /${prefix}/k3s_token --with-decryption \
+  --query Parameter.Value --output text)"
+
+curl -sfL https://get.k3s.io | K3S_URL="https://${server_ip}:6443" K3S_TOKEN="$TOKEN" \
+  INSTALL_K3S_CHANNEL=stable sh -s - agent --node-label role=${node_role}
+echo "bootstrap done"

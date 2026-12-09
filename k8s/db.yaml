@@ -34,6 +34,8 @@ spec:
         app.kubernetes.io/part-of: campus
     spec:
       automountServiceAccountToken: false
+      nodeSelector:
+        role: data # the agent in the private subnet
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
@@ -144,6 +146,8 @@ spec:
         app.kubernetes.io/part-of: campus
     spec:
       automountServiceAccountToken: false
+      nodeSelector:
+        role: data
       securityContext:
         runAsNonRoot: true
         runAsUser: 101

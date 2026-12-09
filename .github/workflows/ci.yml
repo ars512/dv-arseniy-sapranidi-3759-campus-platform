@@ -67,6 +67,18 @@ jobs:
             aquasec/trivy:0.65.0 image --exit-code 1 --severity HIGH,CRITICAL \
             --ignore-unfixed campus-app:ci
 
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+        working-directory: terraform
+      - run: terraform init -backend=false
+        working-directory: terraform
+      - run: terraform validate
+        working-directory: terraform
+
   iac-scan:
     runs-on: ubuntu-latest
     steps:

@@ -24,6 +24,8 @@ spec:
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
+          nodeSelector:
+            role: data # keep database tooling in the private subnet
           securityContext:
             runAsNonRoot: true
             runAsUser: 999

@@ -40,6 +40,8 @@ spec:
         app.kubernetes.io/part-of: campus
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ecr-pull # refreshed every 6 h by a systemd timer on the server (ops/refresh-ecr-secret.sh)
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
