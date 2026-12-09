@@ -1,0 +1,53 @@
+﻿# MySQL roles, least privilege and password policy (live cluster)
+# taken 2026-12-09 19:31
+
+## Engine and policy
+mysql_version
+8.4.6
+Variable_name	Value
+validate_password.length	14
+Variable_name	Value
+validate_password.policy	MEDIUM
+Variable_name	Value
+validate_password.special_char_count	1
+
+## Roles
+user	host
+admin	%
+app_ro	%
+app_rw	%
+exporter	%
+
+## Grants
+Grants for admin@%
+GRANT USAGE ON *.* TO `admin`@`%`
+GRANT ALL PRIVILEGES ON `campus`.* TO `admin`@`%`
+Grants for app_rw@%
+GRANT USAGE ON *.* TO `app_rw`@`%`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER ON `campus`.* TO `app_rw`@`%`
+Grants for app_ro@%
+GRANT USAGE ON *.* TO `app_ro`@`%`
+GRANT SELECT ON `campus`.* TO `app_ro`@`%`
+
+## app_ro: SELECT works, INSERT must fail
+items
+0
+ERROR 1142 (42000) at line 1: INSERT command denied to user 'app_ro'@'127.0.0.1' for table 'items'
+
+## app_rw: INSERT and DELETE work, DROP TABLE must fail
+id	title
+1	rw-proof
+result
+rw row deleted
+ERROR 1142 (42000) at line 1: DROP command denied to user 'app_rw'@'127.0.0.1' for table 'items'
+
+## admin: DDL works (create and drop a scratch table)
+result
+admin DDL ok
+
+## Password policy in the database (min 14 + symbol), tried as root
+ERROR 1819 (HY000) at line 1: Your password does not satisfy the current policy requirements
+ERROR 1819 (HY000) at line 1: Your password does not satisfy the current policy requirements
+ERROR 1819 (HY000) at line 1: Your password does not satisfy the current policy requirements
+result
+created strong1 (14 chars + symbol)

@@ -1,0 +1,19 @@
+﻿# Alert drill: MySQL scaled to 0 -> app returns 5xx, traffic generated for ~4 min
+## t0 scale mysql to 0
+statefulset.apps/dv-arseniy-sapranidi-3759-mysql scaled
+## HTTP codes seen on /api/items
+500: 23
+503: 490
+## Prometheus alerts
+CampusHighErrorRate  state=firing  severity=critical  activeAt=2026-12-09T14:58:50.031576168Z  value=5.641025641025641e+01
+CampusDatabaseDown  state=firing  severity=critical  activeAt=2026-12-09T14:58:50.031576168Z  value=0e+00
+CampusDatabaseDown  state=firing  severity=critical  activeAt=2026-12-09T14:58:50.031576168Z  value=0e+00
+Watchdog  state=firing  severity=none  activeAt=2026-12-09T14:09:12.290465117Z  value=1e+00
+KubePodNotReady  state=pending  severity=warning  activeAt=2026-12-09T14:59:11.64203865Z  value=1e+00
+KubePodNotReady  state=pending  severity=warning  activeAt=2026-12-09T14:59:11.64203865Z  value=1e+00
+KubePdbNotEnoughHealthyPods  state=pending  severity=warning  activeAt=2026-12-09T14:59:11.64203865Z  value=1e+00
+## Alertmanager
+CampusDatabaseDown CampusHighErrorRate CampusDatabaseDown Watchdog status=active active active active startsAt=2026-12-09T14:59:50.031Z 2026-12-09T14:59:50.031Z 2026-12-09T14:59:50.031Z 2026-12-09T14:09:12.290Z
+## restore: scale mysql back to 1
+statefulset.apps/dv-arseniy-sapranidi-3759-mysql scaled
+{"ready":true,"checks":{"db":true,"storage":true}}

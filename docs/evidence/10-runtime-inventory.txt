@@ -1,0 +1,48 @@
+# Runtime hardening and inventory
+## app container user / fs
+uid=10001(app) gid=10001(app) groups=10001(app)
+touch: cannot touch '/x': Read-only file system
+Uid:	10001	10001	10001	10001
+## image
+718543903258.dkr.ecr.us-east-1.amazonaws.com/dv-arseniy-sapranidi-3759-campus-app:6490ab01d43eaf835ccdc4eb00c3b2035bfa5c85
+## deploy/svc/ingress/hpa/pvc/pdb/netpol
+NAME                                                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/dv-arseniy-sapranidi-3759-app              4/4     4            4           156m
+deployment.apps/dv-arseniy-sapranidi-3759-mysql-exporter   1/1     1            1           158m
+
+NAME                                                    READY   AGE
+statefulset.apps/dv-arseniy-sapranidi-3759-clickhouse   1/1     156m
+statefulset.apps/dv-arseniy-sapranidi-3759-mysql        1/1     156m
+
+NAME                                               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/dv-arseniy-sapranidi-3759-app              ClusterIP   10.43.169.47   <none>        80/TCP     156m
+service/dv-arseniy-sapranidi-3759-clickhouse       ClusterIP   None           <none>        8123/TCP   156m
+service/dv-arseniy-sapranidi-3759-mysql            ClusterIP   None           <none>        3306/TCP   156m
+service/dv-arseniy-sapranidi-3759-mysql-exporter   ClusterIP   10.43.1.109    <none>        9104/TCP   158m
+
+NAME                                                      CLASS     HOSTS   ADDRESS                               PORTS   AGE
+ingress.networking.k8s.io/dv-arseniy-sapranidi-3759-app   traefik   *       10.13.1.215,10.13.11.46,10.13.12.67   80      156m
+
+NAME                                                                REFERENCE                                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/dv-arseniy-sapranidi-3759-app   Deployment/dv-arseniy-sapranidi-3759-app   cpu: 5%/70%   2         6         4          156m
+
+NAME                                                                STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-dv-arseniy-sapranidi-3759-clickhouse-0   Bound    pvc-b9ad0f94-e407-4ca8-811d-a0c26447b900   5Gi        RWO            local-path     <unset>                 156m
+persistentvolumeclaim/data-dv-arseniy-sapranidi-3759-mysql-0        Bound    pvc-6e8be7a2-01b3-428e-98e5-fb168b9ea214   5Gi        RWO            local-path     <unset>                 156m
+
+NAME                                                       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/dv-arseniy-sapranidi-3759-app   1               N/A               3                     156m
+
+NAME                                                                   POD-SELECTOR                        AGE
+networkpolicy.networking.k8s.io/dv-arseniy-sapranidi-3759-clickhouse   app.kubernetes.io/name=clickhouse   156m
+networkpolicy.networking.k8s.io/dv-arseniy-sapranidi-3759-mysql        app.kubernetes.io/name=mysql        156m
+## resources+probes
+{"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"128Mi"}}
+{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"http","scheme":"HTTP"},"initialDelaySeconds":5,"periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}
+{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http","scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1}
+{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+## ClickHouse events (analytics store)
+   ┌─action─┬─n─┐
+1. │ create │ 6 │
+   └────────┴───┘
+## gitleaks: run in CI on every PR (job 'gitleaks', full history fetch-depth 0); see PR checks
