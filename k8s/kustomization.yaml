@@ -16,6 +16,8 @@ configMapGenerator:
     files:
       - 10-roles.sh=files/mysql-init.sh
   - name: dv-arseniy-sapranidi-3759-ops-scripts
+    options:
+      disableNameSuffixHash: true # restore-job.yaml refers to it by name
     files:
       - ../ops/backup.sh
       - ../ops/restore.sh
