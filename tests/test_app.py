@@ -90,3 +90,31 @@ def test_secrets_from_files(tmp_path, monkeypatch):
     assert s.secret_key == GOOD_KEY
     assert s.db_url == "postgresql+psycopg://app_rw:p%40ss%2Fword@db:5432/campus"
     assert s.db_engine == "postgresql"
+
+
+def test_clickhouse_url_password_is_decoded(monkeypatch):
+    import sys
+    import types
+
+    seen = {}
+
+    class FakeClient:
+        def command(self, _sql):
+            return None
+
+    def fake_get_client(**kwargs):
+        seen.update(kwargs)
+        return FakeClient()
+
+    monkeypatch.setitem(sys.modules, "clickhouse_connect", types.SimpleNamespace(get_client=fake_get_client))
+    from app.analytics import Analytics
+
+    a = Analytics("clickhouse://analytics:p%23ss%2Fw%25rd@ch-host:8123/campus", "me")
+    assert a.enabled
+    assert seen == {
+        "host": "ch-host",
+        "port": 8123,
+        "username": "analytics",
+        "password": "p#ss/w%rd",
+        "database": "campus",
+    }
