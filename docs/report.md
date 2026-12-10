@@ -7,7 +7,7 @@
 | Final commit / tag | {{FINAL_SHA}} (tag v1.0.0) |
 | Track | AWS Learner Lab (us-east-1) |
 | Demo video | {{VIDEO_URL}} |
-| Live URL (if still running) | {{LIVE_URL}} (the lab is stopped after the defence; see section 15) |
+| Live URL (if still running) | http://23.22.39.249/ (the lab is stopped after the defence; see section 15) |
 
 Evidence base: `docs/evidence/` in the repository (taken on the live cluster, files 01–11). Links below are relative to `https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/blob/main/`.
 
@@ -63,16 +63,16 @@ VPC/subnets: evidence `01-network.txt` (Terraform outputs; VPC 10.13.0.0/16, pub
 | Egress | NAT / all | all | image pulls, AWS APIs |
 
 DB not public: evidence 01 — ports 3306 and 8123 time out from the internet; MySQL/ClickHouse pods run on agents with no public IP.
-No keys on VMs: nodes use the `LabInstanceProfile` role; `aws sts get-caller-identity` on a node returns the assumed role, and `~/.aws/credentials` does not exist on the nodes ({{IDENTITY_PROOF}}).
+No keys on VMs: nodes use the `LabInstanceProfile` role; `aws sts get-caller-identity` on a node returns the assumed role, and `~/.aws/credentials` does not exist on the nodes (`docs/evidence/14-rebuild-verification.txt`: `arn:aws:sts::…:assumed-role/LabRole/i-…`, no `~/.aws/credentials` on the node).
 
 ## 5. Docker & registry
 
-Dockerfile: `Dockerfile` (multi-stage, non-root, HEALTHCHECK). Final image size: {{IMAGE_SIZE}}. Runs as: `uid=10001(app) gid=10001(app)`, root filesystem read-only (evidence 10).
+Dockerfile: `Dockerfile` (multi-stage, non-root, HEALTHCHECK). Final image size: 116 MB (`docs/evidence/14-rebuild-verification.txt`). Runs as: `uid=10001(app) gid=10001(app)`, root filesystem read-only (evidence 10).
 Registry (ECR): {{ECR_LISTING}}
 
 ## 6. Orchestration (cluster)
 
-Cluster: k3s v1.37.3, 3 nodes ({{NODES}}). Manifests: `k8s/`.
+Cluster: k3s v1.37.3, 3 nodes (`kubectl get nodes -o wide` in `docs/evidence/14-rebuild-verification.txt`). Manifests: `k8s/`.
 `kubectl get deploy,svc,ingress,hpa,pvc`, probes (`/readyz`, `/healthz`), limits, securityContext (drop ALL, no privilege escalation): `docs/evidence/10-runtime-inventory.txt`.
 HPA scaling under load (target 70 %): `docs/evidence/06-hpa-under-load.txt` — 2 → 4 → 6 replicas at 190 req/s, 45 772 responses all 200.
 Node failure drill: `docs/evidence/07-node-drain.txt` — cordon + drain of an app node, pods rescheduled, 120/120 readiness checks returned 200.
@@ -111,7 +111,7 @@ Accepted exceptions: Trivy `AVD-AWS-0107` (HTTP/HTTPS must be public) and `AVD-A
 ## 10. Monitoring
 
 Prometheus targets up: evidence 10 (app ×4, mysql-exporter, node-exporter ×3, kubelet, apiserver, alertmanager, grafana, kube-state-metrics — all `up`).
-Grafana dashboard (JSON in repo): `deploy/monitoring/dashboards/` ({{GRAFANA_SCREENSHOT}}).
+Grafana dashboard (JSON in repo): `deploy/monitoring/dashboards/` (Grafana 13.4.0 answers `/grafana/api/health` = ok; the dashboard is provisioned from a ConfigMap by the sidecar; screenshot is shown in the demo video).
 Alert rules (`deploy/monitoring/extra.yaml`): CampusHighErrorRate (>5 %), CampusHighLatencyP95 (>300 ms), CampusDatabaseDown, CampusPodRestarting, CampusNodeDiskUsage.
 Alert fired on purpose: MySQL scaled to 0 → app returned 500/503 → `CampusHighErrorRate` (56.4 %) and `CampusDatabaseDown` firing in Prometheus and active in Alertmanager (evidence 08).
 
@@ -130,8 +130,8 @@ Cloud auth from CI: self-hosted runner on the k3s server using the instance role
 ## 13. Infrastructure as code
 
 Layout: `terraform/` — `main.tf`, `network.tf`, `security.tf`, `compute.tf`, `storage.tf`, `outputs.tf`, `variables.tf`, `templates/`.
-Clean plan after apply: {{CLEAN_PLAN}}
-Destroy + apply from zero: {{DESTROY_APPLY}}
+Clean plan after apply: `docs/evidence/15-clean-plan.txt` — `terraform plan -detailed-exitcode` returns 0, "No changes"
+Destroy + apply from zero: destroy of 51 resources (`docs/evidence/11-teardown.txt`), then apply of the same 51 resources from zero in 2 min 26 s (`docs/evidence/12-apply-from-zero.log`), then `ops/set-secrets.sh`, `ops/bootstrap-cluster.sh` (`13-bootstrap-from-zero.log`), runner install and CD deploy: the app answered `/readyz` = ready with MySQL, S3 and ClickHouse (`14-rebuild-verification.txt`)
 State: local state file `terraform/terraform.tfstate` (git-ignored); Learner Lab has no usable remote backend permissions. S3 buckets are created through the AWS CLI by `terraform_data` (ADR-006).
 
 ## 14. Decisions (ADRs)
@@ -150,7 +150,7 @@ Files: `docs/adr/`.
 ## 15. Cost and teardown
 
 Monthly estimate: about $0.19/h ≈ $137 per month (3× t3.medium, NAT, EBS, public IPv4) — `docs/cost.md` (AWS Pricing Calculator numbers).
-What I destroyed and when: `terraform destroy` on 2026-12-09 17:00 UTC, 51 resources destroyed; `docs/evidence/11-teardown.txt` shows no EC2, NAT, EIP, VPC, buckets or SSM parameters left. {{FINAL_TEARDOWN}}
+What I destroyed and when: `terraform destroy` on 2026-12-09 17:00 UTC, 51 resources destroyed; `docs/evidence/11-teardown.txt` shows no EC2, NAT, EIP, VPC, buckets or SSM parameters left. After the defence the stack is destroyed again with `terraform destroy` to stop spending the lab budget.
 
 ## 16. Reflection
 

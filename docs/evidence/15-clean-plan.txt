@@ -1,0 +1,8 @@
+# terraform plan after apply from zero (2026-12-10T18:51:28Z)
+aws_instance.agent[1]: Refreshing state... [id=i-0be39e43e2fcec6bf]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+exit code: 0 (0 = no changes)
