@@ -46,8 +46,9 @@ Prerequisites: AWS credentials (Learner Lab), Terraform >= 1.6, AWS CLI, kubectl
 
 ```bash
 cd terraform && terraform init && terraform apply     # VPC, 3 EC2, ECR, SSM, IAM (S3 buckets via AWS CLI, see ADR-006)
+ssh -i terraform/*.pem ubuntu@<ip> cat /etc/rancher/k3s/k3s.yaml   # save as kubeconfig, replace 127.0.0.1 by the public IP
 cd .. && bash ops/set-secrets.sh                     # generate secrets into SSM (policy: 14 chars + symbol)
-bash ops/bootstrap-cluster.sh                        # k3s, ESO, monitoring, logging, app, kubeconfig
+bash ops/bootstrap-cluster.sh                        # ESO, monitoring, logging (the app is deployed by CD)
 bash ops/install-runner.sh                           # self-hosted GitHub runner (CD)
 curl http://<server_public_ip>/readyz                # {"ready":true,"checks":{"db":true,"storage":true}}
 ```

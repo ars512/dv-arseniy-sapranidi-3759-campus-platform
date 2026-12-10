@@ -1,0 +1,15 @@
+Welcome to Grafana Alloy!
+5/5 scrape targets, alert rules, exporter, dashboard
+namespace/dv-arseniy-sapranidi-3759-mon unchanged
+configmap/dv-arseniy-sapranidi-3759-dashboard created
+service/dv-arseniy-sapranidi-3759-mysql-exporter unchanged
+deployment.apps/dv-arseniy-sapranidi-3759-mysql-exporter unchanged
+externalsecret.external-secrets.io/dv-arseniy-sapranidi-3759-grafana-admin unchanged
+externalsecret.external-secrets.io/dv-arseniy-sapranidi-3759-grafana-env unchanged
+externalsecret.external-secrets.io/dv-arseniy-sapranidi-3759-exporter-cnf unchanged
+secretstore.external-secrets.io/dv-arseniy-sapranidi-3759-ssm unchanged
+prometheusrule.monitoring.coreos.com/dv-arseniy-sapranidi-3759-alerts created
+servicemonitor.monitoring.coreos.com/dv-arseniy-sapranidi-3759-app created
+servicemonitor.monitoring.coreos.com/dv-arseniy-sapranidi-3759-mysql-exporter created
+ingress.networking.k8s.io/dv-arseniy-sapranidi-3759-grafana unchanged
+bootstrap done

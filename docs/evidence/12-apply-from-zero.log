@@ -1,0 +1,1403 @@
+data.http.my_ip: Reading...
+data.http.my_ip: Read complete after 1s [id=https://checkip.amazonaws.com]
+data.aws_ssm_parameter.ubuntu_ami: Reading...
+data.aws_availability_zones.available: Reading...
+data.aws_ssm_parameter.ubuntu_ami: Read complete after 1s [id=/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id]
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_ecr_lifecycle_policy.app will be created
+  + resource "aws_ecr_lifecycle_policy" "app" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep the last 30 images"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 30
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "dv-arseniy-sapranidi-3759-campus-app"
+    }
+
+  # aws_ecr_repository.app will be created
+  + resource "aws_ecr_repository" "app" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "dv-arseniy-sapranidi-3759-campus-app"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_eip.nat will be created
+  + resource "aws_eip" "nat" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-nat-eip"
+        }
+      + tags_all             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-nat-eip"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # aws_eip.server will be created
+  + resource "aws_eip" "server" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-server-eip"
+        }
+      + tags_all             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-server-eip"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # aws_eip_association.server will be created
+  + resource "aws_eip_association" "server" {
+      + allocation_id        = (known after apply)
+      + id                   = (known after apply)
+      + instance_id          = (known after apply)
+      + network_interface_id = (known after apply)
+      + private_ip_address   = (known after apply)
+      + public_ip            = (known after apply)
+    }
+
+  # aws_instance.agent[0] will be created
+  + resource "aws_instance" "agent" {
+      + ami                                  = (sensitive value)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + cpu_core_count                       = (known after apply)
+      + cpu_threads_per_core                 = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.medium"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "dv-arseniy-sapranidi-3759-key"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-k3s-agent-0"
+        }
+      + tags_all                             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-k3s-agent-0"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 30
+          + volume_type           = "gp3"
+        }
+    }
+
+  # aws_instance.agent[1] will be created
+  + resource "aws_instance" "agent" {
+      + ami                                  = (sensitive value)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + cpu_core_count                       = (known after apply)
+      + cpu_threads_per_core                 = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.medium"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "dv-arseniy-sapranidi-3759-key"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-k3s-agent-1"
+        }
+      + tags_all                             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-k3s-agent-1"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 30
+          + volume_type           = "gp3"
+        }
+    }
+
+  # aws_instance.server will be created
+  + resource "aws_instance" "server" {
+      + ami                                  = (sensitive value)
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = true
+      + availability_zone                    = (known after apply)
+      + cpu_core_count                       = (known after apply)
+      + cpu_threads_per_core                 = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.medium"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "dv-arseniy-sapranidi-3759-key"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-k3s-server"
+        }
+      + tags_all                             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-k3s-server"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 30
+          + volume_type           = "gp3"
+        }
+    }
+
+  # aws_internet_gateway.main will be created
+  + resource "aws_internet_gateway" "main" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + tags     = {
+          + "Name" = "dv-arseniy-sapranidi-3759-igw"
+        }
+      + tags_all = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-igw"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_key_pair.main will be created
+  + resource "aws_key_pair" "main" {
+      + arn             = (known after apply)
+      + fingerprint     = (known after apply)
+      + id              = (known after apply)
+      + key_name        = "dv-arseniy-sapranidi-3759-key"
+      + key_name_prefix = (known after apply)
+      + key_pair_id     = (known after apply)
+      + key_type        = (known after apply)
+      + public_key      = (known after apply)
+      + tags_all        = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_nat_gateway.main will be created
+  + resource "aws_nat_gateway" "main" {
+      + allocation_id                      = (known after apply)
+      + association_id                     = (known after apply)
+      + connectivity_type                  = "public"
+      + id                                 = (known after apply)
+      + network_interface_id               = (known after apply)
+      + private_ip                         = (known after apply)
+      + public_ip                          = (known after apply)
+      + secondary_private_ip_address_count = (known after apply)
+      + secondary_private_ip_addresses     = (known after apply)
+      + subnet_id                          = (known after apply)
+      + tags                               = {
+          + "Name" = "dv-arseniy-sapranidi-3759-nat"
+        }
+      + tags_all                           = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-nat"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_route_table.private will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + nat_gateway_id             = (known after apply)
+                # (11 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "dv-arseniy-sapranidi-3759-private-rt"
+        }
+      + tags_all         = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-private-rt"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (11 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "dv-arseniy-sapranidi-3759-public-rt"
+        }
+      + tags_all         = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-public-rt"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.private[0] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.private[1] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.public will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.backups will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "backups" {
+      + bucket                                 = "dv-arseniy-sapranidi-3759-backups"
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-old-backups"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 1
+            }
+
+          + expiration {
+              + days                         = 14
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.this["backups"] will be created
+  + resource "aws_s3_bucket_public_access_block" "this" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "dv-arseniy-sapranidi-3759-backups"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_public_access_block.this["files"] will be created
+  + resource "aws_s3_bucket_public_access_block" "this" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "dv-arseniy-sapranidi-3759-files"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.this["backups"] will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+      + bucket = "dv-arseniy-sapranidi-3759-backups"
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.this["files"] will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+      + bucket = "dv-arseniy-sapranidi-3759-files"
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_security_group.agent will be created
+  + resource "aws_security_group" "agent" {
+      + arn                    = (known after apply)
+      + description            = "k3s agents in the private subnets: VPC-internal traffic only"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "dv-arseniy-sapranidi-3759-agent-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "dv-arseniy-sapranidi-3759-agent-sg"
+        }
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-agent-sg"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_security_group.server will be created
+  + resource "aws_security_group" "server" {
+      + arn                    = (known after apply)
+      + description            = "k3s server: public ingress, SSH and API from the admin IP only"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = "dv-arseniy-sapranidi-3759-server-"
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "dv-arseniy-sapranidi-3759-server-sg"
+        }
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-server-sg"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_ssm_parameter.k3s_token will be created
+  + resource "aws_ssm_parameter" "k3s_token" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/k3s_token"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["admin_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/admin_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["app_ro_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/app_ro_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["app_rw_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/app_rw_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["clickhouse_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/clickhouse_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["exporter_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/exporter_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["grafana_admin_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/grafana_admin_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["mysql_root_password"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/mysql_root_password"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secret["secret_key"] will be created
+  + resource "aws_ssm_parameter" "secret" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/set-secrets.sh, not by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-arseniy-sapranidi-3759/secret_key"
+      + tags_all       = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_subnet.private[0] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.13.11.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "dv-arseniy-sapranidi-3759-private-a"
+        }
+      + tags_all                                       = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-private-a"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.private[1] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.13.12.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "dv-arseniy-sapranidi-3759-private-b"
+        }
+      + tags_all                                       = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-private-b"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.public will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.13.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "dv-arseniy-sapranidi-3759-public-a"
+        }
+      + tags_all                                       = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-public-a"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_vpc.main will be created
+  + resource "aws_vpc" "main" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.13.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-arseniy-sapranidi-3759-vpc"
+        }
+      + tags_all                             = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-vpc"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_endpoint.s3 will be created
+  + resource "aws_vpc_endpoint" "s3" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = (known after apply)
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.s3"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Name" = "dv-arseniy-sapranidi-3759-s3-endpoint"
+        }
+      + tags_all              = {
+          + "Course"  = "CSS4003"
+          + "Name"    = "dv-arseniy-sapranidi-3759-s3-endpoint"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + vpc_endpoint_type     = "Gateway"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # aws_vpc_security_group_egress_rule.agent_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "agent_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Outbound via NAT (image pulls, AWS APIs)"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.server_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "server_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Outbound (image pulls, AWS APIs)"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_from_agents will be created
+  + resource "aws_vpc_security_group_ingress_rule" "agent_from_agents" {
+      + arn                          = (known after apply)
+      + description                  = "Cluster traffic between agents"
+      + id                           = (known after apply)
+      + ip_protocol                  = "-1"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_from_server will be created
+  + resource "aws_vpc_security_group_ingress_rule" "agent_from_server" {
+      + arn                          = (known after apply)
+      + description                  = "Cluster traffic from the server"
+      + id                           = (known after apply)
+      + ip_protocol                  = "-1"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.http will be created
+  + resource "aws_vpc_security_group_ingress_rule" "http" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTP to the ingress"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + to_port                = 80
+    }
+
+  # aws_vpc_security_group_ingress_rule.https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTPS to the ingress"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + to_port                = 443
+    }
+
+  # aws_vpc_security_group_ingress_rule.kube_api will be created
+  + resource "aws_vpc_security_group_ingress_rule" "kube_api" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "178.89.56.20/32"
+      + description            = "Kubernetes API from the admin IP only"
+      + from_port              = 6443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + to_port                = 6443
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_from_agents will be created
+  + resource "aws_vpc_security_group_ingress_rule" "server_from_agents" {
+      + arn                          = (known after apply)
+      + description                  = "Cluster traffic from the agents"
+      + id                           = (known after apply)
+      + ip_protocol                  = "-1"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.ssh will be created
+  + resource "aws_vpc_security_group_ingress_rule" "ssh" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "178.89.56.20/32"
+      + description            = "SSH from the admin IP only"
+      + from_port              = 22
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Course"  = "CSS4003"
+          + "Project" = "dv-arseniy-sapranidi-3759"
+        }
+      + to_port                = 22
+    }
+
+  # local_sensitive_file.ssh_key will be created
+  + resource "local_sensitive_file" "ssh_key" {
+      + content              = (sensitive value)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0700"
+      + file_permission      = "0600"
+      + filename             = "./dv-arseniy-sapranidi-3759-key.pem"
+      + id                   = (known after apply)
+    }
+
+  # random_password.k3s_token will be created
+  + resource "random_password" "k3s_token" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 48
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # terraform_data.bucket["backups"] will be created
+  + resource "terraform_data" "bucket" {
+      + id     = (known after apply)
+      + input  = "dv-arseniy-sapranidi-3759-backups"
+      + output = (known after apply)
+    }
+
+  # terraform_data.bucket["files"] will be created
+  + resource "terraform_data" "bucket" {
+      + id     = (known after apply)
+      + input  = "dv-arseniy-sapranidi-3759-files"
+      + output = (known after apply)
+    }
+
+  # tls_private_key.ssh will be created
+  + resource "tls_private_key" "ssh" {
+      + algorithm                     = "ED25519"
+      + ecdsa_curve                   = "P224"
+      + id                            = (known after apply)
+      + private_key_openssh           = (sensitive value)
+      + private_key_pem               = (sensitive value)
+      + private_key_pem_pkcs8         = (sensitive value)
+      + public_key_fingerprint_md5    = (known after apply)
+      + public_key_fingerprint_sha256 = (known after apply)
+      + public_key_openssh            = (known after apply)
+      + public_key_pem                = (known after apply)
+      + rsa_bits                      = 2048
+    }
+
+Plan: 51 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + agent_private_ips      = [
+      + (known after apply),
+      + (known after apply),
+    ]
+  + app_url                = (known after apply)
+  + backup_bucket          = "dv-arseniy-sapranidi-3759-backups"
+  + ecr_repository_url     = (known after apply)
+  + files_bucket           = "dv-arseniy-sapranidi-3759-files"
+  + private_subnets        = [
+      + {
+          + cidr = "10.13.11.0/24"
+          + id   = (known after apply)
+        },
+      + {
+          + cidr = "10.13.12.0/24"
+          + id   = (known after apply)
+        },
+    ]
+  + public_subnet          = {
+      + cidr = "10.13.1.0/24"
+      + id   = (known after apply)
+    }
+  + secret_parameter_names = [
+      + "/dv-arseniy-sapranidi-3759/admin_password",
+      + "/dv-arseniy-sapranidi-3759/app_ro_password",
+      + "/dv-arseniy-sapranidi-3759/app_rw_password",
+      + "/dv-arseniy-sapranidi-3759/clickhouse_password",
+      + "/dv-arseniy-sapranidi-3759/exporter_password",
+      + "/dv-arseniy-sapranidi-3759/grafana_admin_password",
+      + "/dv-arseniy-sapranidi-3759/mysql_root_password",
+      + "/dv-arseniy-sapranidi-3759/secret_key",
+    ]
+  + server_public_ip       = (known after apply)
+  + ssh_command            = (known after apply)
+  + vpc_cidr               = "10.13.0.0/16"
+  + vpc_id                 = (known after apply)
+terraform_data.bucket["backups"]: Creating...
+terraform_data.bucket["files"]: Creating...
+terraform_data.bucket["files"]: Provisioning with 'local-exec'...
+terraform_data.bucket["backups"]: Provisioning with 'local-exec'...
+tls_private_key.ssh: Creating...
+random_password.k3s_token: Creating...
+terraform_data.bucket["backups"] (local-exec): Executing: ["cmd" "/C" "aws s3api create-bucket --bucket dv-arseniy-sapranidi-3759-backups --region us-east-1"]
+terraform_data.bucket["files"] (local-exec): Executing: ["cmd" "/C" "aws s3api create-bucket --bucket dv-arseniy-sapranidi-3759-files --region us-east-1"]
+tls_private_key.ssh: Creation complete after 0s [id=2d989f9c9670f3370391b965e16c5b7febcdd89b]
+local_sensitive_file.ssh_key: Creating...
+local_sensitive_file.ssh_key: Creation complete after 0s [id=89c4902e42386d63821ac0e5a6d68f9ecf0077de]
+random_password.k3s_token: Creation complete after 1s [id=none]
+aws_ecr_repository.app: Creating...
+aws_eip.nat: Creating...
+aws_ssm_parameter.secret["clickhouse_password"]: Creating...
+aws_ssm_parameter.k3s_token: Creating...
+aws_key_pair.main: Creating...
+aws_ssm_parameter.secret["admin_password"]: Creating...
+aws_vpc.main: Creating...
+aws_eip.server: Creating...
+aws_key_pair.main: Creation complete after 1s [id=dv-arseniy-sapranidi-3759-key]
+aws_ssm_parameter.secret["secret_key"]: Creating...
+aws_ecr_repository.app: Creation complete after 1s [id=dv-arseniy-sapranidi-3759-campus-app]
+aws_ssm_parameter.secret["app_ro_password"]: Creating...
+aws_ssm_parameter.k3s_token: Creation complete after 1s [id=/dv-arseniy-sapranidi-3759/k3s_token]
+aws_ssm_parameter.secret["exporter_password"]: Creating...
+aws_ssm_parameter.secret["clickhouse_password"]: Creation complete after 2s [id=/dv-arseniy-sapranidi-3759/clickhouse_password]
+aws_ssm_parameter.secret["grafana_admin_password"]: Creating...
+terraform_data.bucket["backups"] (local-exec): {
+terraform_data.bucket["backups"] (local-exec):     "Location": "/dv-arseniy-sapranidi-3759-backups",
+terraform_data.bucket["backups"] (local-exec):     "BucketArn": "arn:aws:s3:::dv-arseniy-sapranidi-3759-backups"
+terraform_data.bucket["backups"] (local-exec): }
+terraform_data.bucket["files"] (local-exec): {
+terraform_data.bucket["files"] (local-exec):     "Location": "/dv-arseniy-sapranidi-3759-files",
+terraform_data.bucket["files"] (local-exec):     "BucketArn": "arn:aws:s3:::dv-arseniy-sapranidi-3759-files"
+terraform_data.bucket["files"] (local-exec): }
+aws_ssm_parameter.secret["admin_password"]: Creation complete after 2s [id=/dv-arseniy-sapranidi-3759/admin_password]
+aws_ssm_parameter.secret["mysql_root_password"]: Creating...
+terraform_data.bucket["backups"]: Creation complete after 4s [id=9230655b-8505-2ff3-b573-366190706911]
+terraform_data.bucket["files"]: Creation complete after 4s [id=7d9a7142-b143-ce13-86e5-6147f1f9ea1f]
+aws_ssm_parameter.secret["app_rw_password"]: Creating...
+aws_ecr_lifecycle_policy.app: Creating...
+aws_ecr_lifecycle_policy.app: Creation complete after 0s [id=dv-arseniy-sapranidi-3759-campus-app]
+aws_ssm_parameter.secret["secret_key"]: Creation complete after 1s [id=/dv-arseniy-sapranidi-3759/secret_key]
+aws_s3_bucket_lifecycle_configuration.backups: Creating...
+aws_s3_bucket_server_side_encryption_configuration.this["files"]: Creating...
+aws_ssm_parameter.secret["exporter_password"]: Creation complete after 2s [id=/dv-arseniy-sapranidi-3759/exporter_password]
+aws_ssm_parameter.secret["app_ro_password"]: Creation complete after 2s [id=/dv-arseniy-sapranidi-3759/app_ro_password]
+aws_s3_bucket_public_access_block.this["backups"]: Creating...
+aws_s3_bucket_server_side_encryption_configuration.this["backups"]: Creating...
+aws_ssm_parameter.secret["grafana_admin_password"]: Creation complete after 1s [id=/dv-arseniy-sapranidi-3759/grafana_admin_password]
+aws_s3_bucket_public_access_block.this["files"]: Creating...
+aws_ssm_parameter.secret["mysql_root_password"]: Creation complete after 1s [id=/dv-arseniy-sapranidi-3759/mysql_root_password]
+aws_ssm_parameter.secret["app_rw_password"]: Creation complete after 1s [id=/dv-arseniy-sapranidi-3759/app_rw_password]
+aws_eip.nat: Creation complete after 3s [id=eipalloc-0a6248cd4937b7ce9]
+aws_eip.server: Creation complete after 3s [id=eipalloc-01e2a4ec0c2fc177b]
+aws_s3_bucket_public_access_block.this["backups"]: Creation complete after 1s [id=dv-arseniy-sapranidi-3759-backups]
+aws_s3_bucket_server_side_encryption_configuration.this["files"]: Creation complete after 2s [id=dv-arseniy-sapranidi-3759-files]
+aws_s3_bucket_public_access_block.this["files"]: Creation complete after 1s [id=dv-arseniy-sapranidi-3759-files]
+aws_s3_bucket_server_side_encryption_configuration.this["backups"]: Creation complete after 1s [id=dv-arseniy-sapranidi-3759-backups]
+aws_vpc.main: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m10s elapsed]
+aws_vpc.main: Creation complete after 14s [id=vpc-09f1b90437dfb14e0]
+aws_internet_gateway.main: Creating...
+aws_subnet.private[0]: Creating...
+aws_subnet.private[1]: Creating...
+aws_security_group.agent: Creating...
+aws_subnet.public: Creating...
+aws_security_group.server: Creating...
+aws_subnet.private[1]: Creation complete after 2s [id=subnet-05127dec2b18d5d56]
+aws_subnet.private[0]: Creation complete after 2s [id=subnet-07730652647055a71]
+aws_internet_gateway.main: Creation complete after 2s [id=igw-0c6661a61d8dcf71e]
+aws_route_table.public: Creating...
+aws_subnet.public: Creation complete after 2s [id=subnet-003d5e9d826d47ffb]
+aws_nat_gateway.main: Creating...
+aws_security_group.agent: Creation complete after 4s [id=sg-002a046e7f3da5215]
+aws_security_group.server: Creation complete after 4s [id=sg-054da7660ac7af0d0]
+aws_vpc_security_group_ingress_rule.agent_from_server: Creating...
+aws_vpc_security_group_egress_rule.server_all: Creating...
+aws_vpc_security_group_ingress_rule.ssh: Creating...
+aws_vpc_security_group_ingress_rule.server_from_agents: Creating...
+aws_vpc_security_group_egress_rule.agent_all: Creating...
+aws_instance.server: Creating...
+aws_vpc_security_group_ingress_rule.agent_from_agents: Creating...
+aws_route_table.public: Creation complete after 2s [id=rtb-05968a04b3dbe2e9a]
+aws_vpc_security_group_ingress_rule.kube_api: Creating...
+aws_vpc_security_group_ingress_rule.ssh: Creation complete after 1s [id=sgr-06bdbd5f8ee85ac48]
+aws_vpc_security_group_egress_rule.server_all: Creation complete after 1s [id=sgr-0ff209a7bf6b62efb]
+aws_vpc_security_group_ingress_rule.agent_from_server: Creation complete after 1s [id=sgr-08e869f43b3c5f85a]
+aws_vpc_security_group_ingress_rule.agent_from_agents: Creation complete after 1s [id=sgr-0ba83c58e868aca94]
+aws_vpc_security_group_egress_rule.agent_all: Creation complete after 1s [id=sgr-0243a06003148f1ba]
+aws_vpc_security_group_ingress_rule.kube_api: Creation complete after 1s [id=sgr-07caaee501e161300]
+aws_vpc_security_group_ingress_rule.https: Creating...
+aws_vpc_security_group_ingress_rule.http: Creating...
+aws_route_table_association.public: Creating...
+aws_vpc_security_group_ingress_rule.server_from_agents: Creation complete after 1s [id=sgr-081b4e36bc56df117]
+aws_vpc_security_group_ingress_rule.https: Creation complete after 0s [id=sgr-0e49789672f9af103]
+aws_vpc_security_group_ingress_rule.http: Creation complete after 0s [id=sgr-04a909fc2856cb419]
+aws_route_table_association.public: Creation complete after 1s [id=rtbassoc-01d1d4fc862e3eb48]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m20s elapsed]
+aws_nat_gateway.main: Still creating... [00m10s elapsed]
+aws_instance.server: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m30s elapsed]
+aws_instance.server: Creation complete after 16s [id=i-0b3c754379ef8c28d]
+aws_eip_association.server: Creating...
+aws_nat_gateway.main: Still creating... [00m20s elapsed]
+aws_eip_association.server: Creation complete after 2s [id=eipassoc-0301ca08c58767e76]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m40s elapsed]
+aws_nat_gateway.main: Still creating... [00m30s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m50s elapsed]
+aws_nat_gateway.main: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Creation complete after 59s [id=dv-arseniy-sapranidi-3759-backups]
+aws_nat_gateway.main: Still creating... [00m50s elapsed]
+aws_nat_gateway.main: Still creating... [01m00s elapsed]
+aws_nat_gateway.main: Still creating... [01m10s elapsed]
+aws_nat_gateway.main: Still creating... [01m20s elapsed]
+aws_nat_gateway.main: Still creating... [01m30s elapsed]
+aws_nat_gateway.main: Creation complete after 1m37s [id=nat-0fdec73735dd59772]
+aws_route_table.private: Creating...
+aws_instance.agent[1]: Creating...
+aws_instance.agent[0]: Creating...
+aws_route_table.private: Creation complete after 3s [id=rtb-0091812f27f8d6e27]
+aws_route_table_association.private[0]: Creating...
+aws_route_table_association.private[1]: Creating...
+aws_vpc_endpoint.s3: Creating...
+aws_route_table_association.private[0]: Creation complete after 2s [id=rtbassoc-06a8a652010c4f2f7]
+aws_route_table_association.private[1]: Creation complete after 2s [id=rtbassoc-098f3bf0aa4bb34cd]
+aws_instance.agent[1]: Still creating... [00m10s elapsed]
+aws_instance.agent[0]: Still creating... [00m10s elapsed]
+aws_vpc_endpoint.s3: Creation complete after 7s [id=vpce-02616b9a6586025f4]
+aws_instance.agent[1]: Creation complete after 17s [id=i-0be39e43e2fcec6bf]
+aws_instance.agent[0]: Creation complete after 18s [id=i-052bbe5c80a8ec596]
+
+Apply complete! Resources: 51 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+agent_private_ips = [
+  "10.13.11.198",
+  "10.13.12.230",
+]
+app_url = "http://23.22.39.249/"
+backup_bucket = "dv-arseniy-sapranidi-3759-backups"
+ecr_repository_url = "718543903258.dkr.ecr.us-east-1.amazonaws.com/dv-arseniy-sapranidi-3759-campus-app"
+files_bucket = "dv-arseniy-sapranidi-3759-files"
+private_subnets = [
+  {
+    "cidr" = "10.13.11.0/24"
+    "id" = "subnet-07730652647055a71"
+  },
+  {
+    "cidr" = "10.13.12.0/24"
+    "id" = "subnet-05127dec2b18d5d56"
+  },
+]
+public_subnet = {
+  "cidr" = "10.13.1.0/24"
+  "id" = "subnet-003d5e9d826d47ffb"
+}
+secret_parameter_names = [
+  "/dv-arseniy-sapranidi-3759/admin_password",
+  "/dv-arseniy-sapranidi-3759/app_ro_password",
+  "/dv-arseniy-sapranidi-3759/app_rw_password",
+  "/dv-arseniy-sapranidi-3759/clickhouse_password",
+  "/dv-arseniy-sapranidi-3759/exporter_password",
+  "/dv-arseniy-sapranidi-3759/grafana_admin_password",
+  "/dv-arseniy-sapranidi-3759/mysql_root_password",
+  "/dv-arseniy-sapranidi-3759/secret_key",
+]
+server_public_ip = "23.22.39.249"
+ssh_command = "ssh -i dv-arseniy-sapranidi-3759-key.pem ubuntu@23.22.39.249"
+vpc_cidr = "10.13.0.0/16"
+vpc_id = "vpc-09f1b90437dfb14e0"
+
+real	2m25.876s
+user	0m0.077s
+sys	0m0.046s
