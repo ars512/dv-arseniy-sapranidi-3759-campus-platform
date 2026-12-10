@@ -1,0 +1,19 @@
+# Rebuild-from-zero verification (2026-12-10T18:50:59Z)
+## nodes
+NAME              STATUS   ROLES           AGE   VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION           CONTAINER-RUNTIME
+ip-10-13-1-173    Ready    control-plane   24m   v1.37.3+k3s1   10.13.1.173    <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws (amd64)   containerd://2.3.7-k3s1
+ip-10-13-11-198   Ready    <none>          19m   v1.37.3+k3s1   10.13.11.198   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws (amd64)   containerd://2.3.7-k3s1
+ip-10-13-12-230   Ready    <none>          21m   v1.37.3+k3s1   10.13.12.230   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws (amd64)   containerd://2.3.7-k3s1
+## app /info
+{"app":"Alumni mentors","owner":"Arseniy Sapranidi","version":"sha-4b66e17","git_sha":"4b66e17d58e532f88cb09a68185b6087e88afaf9","hostname":"dv-arseniy-sapranidi-3759-app-c5df9ff8-vcwg9","db_engine":"mysql","storage_backend":"s3","analytics":true}
+## identity on the server node (instance role, no keys)
+arn:aws:sts::718543903258:assumed-role/LabRole/i-0b3c754379ef8c28d
+cli
+## ECR images (SHA + semver tags)
+116379919	2026-12-10T23:48:24.515000+05:00
+4b66e17d58e532f88cb09a68185b6087e88afaf9
+## image size on node (MB)
+718543903258.dkr.ecr.us-east-1.amazonaws.com/dv-arseniy-sapranidi-3759-campus-app   4b66e17d58e532f88cb09a68185b6087e88afaf9   c19cef8ab0772       116MB
+## image history has no secrets: ENV/ARG lines
+0
+no ~/.aws/credentials on the node
