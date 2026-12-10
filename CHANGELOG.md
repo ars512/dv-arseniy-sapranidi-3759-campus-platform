@@ -1,6 +1,10 @@
 # Changelog
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-10
+### Changed
+- Whole system destroyed and rebuilt from zero (terraform apply, bootstrap, CD), re-verified; final report, cost estimate and rebuild evidence added. First release deployed to prod with approval.
+
 ## [1.0.0] - 2026-12-09
 ### Added
 - Evidence pack `docs/evidence/` (network, restore, logging, rolling update, HPA, node drain, alerts, rotation, inventory).

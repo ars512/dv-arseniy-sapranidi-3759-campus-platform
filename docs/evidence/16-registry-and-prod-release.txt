@@ -1,0 +1,4 @@
+# ECR image tags (SHA + semver) and prod deploy, 2026-12-10T19:00:02Z
+4b66e17d58e532f88cb09a68185b6087e88afaf9, 7883267c4cb87c5ed9fb47850e9dfbf4647755a6, v1.0.1, v1.0.0, 8e4b2278dc9e4c926f621cdf25987affa182cc76	116379919
+prod run: https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/actions/runs/48621901541 (build success, deploy success after manual approval)
+{"app":"Alumni mentors","owner":"Arseniy Sapranidi","version":"v1.0.1","git_sha":"8e4b2278dc9e4c926f621cdf25987affa182cc76","hostname":"dv-arseniy-sapranidi-3759-app-6fd8779fc4-b642v","db_engine":"mysql","storage_backend":"s3","analytics":true}
