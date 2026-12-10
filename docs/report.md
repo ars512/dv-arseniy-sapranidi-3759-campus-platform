@@ -4,7 +4,7 @@
 |---|---|
 | Student | Arseniy Sapranidi, 3759 |
 | Repository | https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform |
-| Final commit / tag | {{FINAL_SHA}} (tag v1.0.0) |
+| Final commit / tag | 8e4b2278dc9e4c926f621cdf25987affa182cc76 (tag v1.0.1) (tag v1.0.0) |
 | Track | AWS Learner Lab (us-east-1) |
 | Demo video | {{VIDEO_URL}} |
 | Live URL (if still running) | http://23.22.39.249/ (the lab is stopped after the defence; see section 15) |
@@ -47,7 +47,7 @@ Evidence: `docs/evidence/03-backup-and-restore.txt`, `10-runtime-inventory.txt`.
 
 Branch protection on `main`: pull request required, 7 required status checks (gitleaks, iac-scan, image-scan, password-policy, pip-audit, terraform, test), branch must be up to date (strict), no force-push.
 PRs: 25 pull requests, all merged through CI: https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/pulls?q=is%3Apr+is%3Aclosed
-Releases: v0.1.0, v0.2.0, v1.0.0 — https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/releases; `CHANGELOG.md`.
+Releases: v0.1.0, v0.2.0, v1.0.0, v1.0.1 — https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/releases; `CHANGELOG.md`.
 gitleaks on full history: CI job `gitleaks` (checkout with `fetch-depth: 0`) passes on every PR; one false positive (Grafana secret *name*) is allowlisted in `.gitleaks.toml` with a reason.
 
 ## 4. Cloud & network
@@ -68,7 +68,7 @@ No keys on VMs: nodes use the `LabInstanceProfile` role; `aws sts get-caller-ide
 ## 5. Docker & registry
 
 Dockerfile: `Dockerfile` (multi-stage, non-root, HEALTHCHECK). Final image size: 116 MB (`docs/evidence/14-rebuild-verification.txt`). Runs as: `uid=10001(app) gid=10001(app)`, root filesystem read-only (evidence 10).
-Registry (ECR): {{ECR_LISTING}}
+Registry (ECR): one image `116 MB` carries tags `v1.0.1`, `v1.0.0` and git SHAs — `docs/evidence/16-registry-and-prod-release.txt`
 
 ## 6. Orchestration (cluster)
 
@@ -123,7 +123,7 @@ Tracing one request_id: evidence `04-logging.txt` (LogQL query by `request_id` r
 ## 12. CI/CD
 
 Workflows: `.github/workflows/ci.yml`, `.github/workflows/cd.yml`.
-Runs: a PR run (e.g. PR #23 checks all green), a `main` deploy run (cd workflow on push to main) and a tag release run with manual approval for `prod` (v1.0.0): https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/actions {{PROD_RUN}}
+Runs: a PR run (e.g. PR #23 checks all green), a `main` deploy run (cd workflow on push to main) and a tag release run with manual approval for `prod` (v1.0.0): https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/actions — prod run for v1.0.1 (approved manually, success): https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/actions/runs/48621901541
 Rollback: `kubectl rollout undo` or `cd` workflow_dispatch with an existing tag; proof in evidence 05.
 Cloud auth from CI: self-hosted runner on the k3s server using the instance role; no cloud keys stored in GitHub (ADR-005).
 
