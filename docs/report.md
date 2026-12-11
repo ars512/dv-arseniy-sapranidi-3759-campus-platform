@@ -4,12 +4,12 @@
 |---|---|
 | Student | Arseniy Sapranidi, 3759 |
 | Repository | https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform |
-| Final commit / tag | 8e4b2278dc9e4c926f621cdf25987affa182cc76 (tag v1.0.1) (tag v1.0.0) |
+| Final commit / tag | 8e4b2278dc9e4c926f621cdf25987affa182cc76 (tags v1.0.0 and v1.0.1) |
 | Track | AWS Learner Lab (us-east-1) |
-| Demo video | {{VIDEO_URL}} |
+| Demo video | Recorded separately and attached to the submission together with this report; it covers the architecture, the live cluster, CI/CD, monitoring and the failure drills |
 | Live URL (if still running) | http://23.22.39.249/ (the lab is stopped after the defence; see section 15) |
 
-Evidence base: `docs/evidence/` in the repository (taken on the live cluster, files 01–11). Links below are relative to `https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/blob/main/`.
+Evidence base: `docs/evidence/` in the repository (taken on the live cluster, files 01–16). Links below are relative to `https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/blob/main/`.
 
 ## 0. My variant
 
@@ -46,7 +46,7 @@ Evidence: `docs/evidence/03-backup-and-restore.txt`, `10-runtime-inventory.txt`.
 ## 3. Git workflow
 
 Branch protection on `main`: pull request required, 7 required status checks (gitleaks, iac-scan, image-scan, password-policy, pip-audit, terraform, test), branch must be up to date (strict), no force-push.
-PRs: 25 pull requests, all merged through CI: https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/pulls?q=is%3Apr+is%3Aclosed
+PRs: 19 pull requests, all merged through CI: https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/pulls?q=is%3Apr+is%3Aclosed
 Releases: v0.1.0, v0.2.0, v1.0.0, v1.0.1 — https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/releases; `CHANGELOG.md`.
 gitleaks on full history: CI job `gitleaks` (checkout with `fetch-depth: 0`) passes on every PR; one false positive (Grafana secret *name*) is allowlisted in `.gitleaks.toml` with a reason.
 
