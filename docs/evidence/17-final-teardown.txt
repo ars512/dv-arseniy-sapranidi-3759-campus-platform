@@ -1,0 +1,12 @@
+# Final teardown after the defence (2026-12-12T09:55:18Z) - terraform destroy: 51 resources destroyed
+## EC2 instances (not terminated)
+## NAT gateways
+## Elastic IPs
+## EBS volumes
+## VPCs (non default)
+## ECR repositories
+## S3 buckets
+none
+## SSM parameters
+## GitHub self-hosted runners
+0

@@ -7,7 +7,7 @@
 | Final commit / tag | 8e4b2278dc9e4c926f621cdf25987affa182cc76 (tags v1.0.0 and v1.0.1) |
 | Track | AWS Learner Lab (us-east-1) |
 | Demo video | Recorded separately and attached to the submission together with this report; it covers the architecture, the live cluster, CI/CD, monitoring and the failure drills |
-| Live URL (if still running) | http://23.22.39.249/ (the lab is stopped after the defence; see section 15) |
+| Live URL (if still running) | http://23.22.39.249/ (stopped after the defence, see section 15) |
 
 Evidence base: `docs/evidence/` in the repository (taken on the live cluster, files 01–16). Links below are relative to `https://github.com/ars512/dv-arseniy-sapranidi-3759-campus-platform/blob/main/`.
 
@@ -150,7 +150,7 @@ Files: `docs/adr/`.
 ## 15. Cost and teardown
 
 Monthly estimate: about $0.19/h ≈ $137 per month (3× t3.medium, NAT, EBS, public IPv4) — `docs/cost.md` (AWS Pricing Calculator numbers).
-What I destroyed and when: `terraform destroy` on 2026-12-09 17:00 UTC, 51 resources destroyed; `docs/evidence/11-teardown.txt` shows no EC2, NAT, EIP, VPC, buckets or SSM parameters left. After the defence the stack is destroyed again with `terraform destroy` to stop spending the lab budget.
+What I destroyed and when: `terraform destroy` on 2026-12-09 17:00 UTC, 51 resources destroyed; `docs/evidence/11-teardown.txt` shows no EC2, NAT, EIP, VPC, buckets or SSM parameters left. After the defence the stack was destroyed again on 2026-12-12 09:55 UTC with `terraform destroy` (51 resources); `docs/evidence/17-final-teardown.txt` shows no EC2, NAT, Elastic IP, EBS, VPC, ECR, S3 or SSM resources left, and the self-hosted runner was removed from GitHub. The live URL above is therefore no longer running; the system can be rebuilt from the repository (README, section Deploy from zero).
 
 ## 16. Reflection
 
